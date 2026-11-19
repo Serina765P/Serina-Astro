@@ -1,31 +1,27 @@
-// 动效层（slice 2）：分区入场 + 两个签名效果（hero 视差、文章行 tilt）。
+// 全站动效与交互运行时：
+// - 分区入场（[data-motion] / [data-motion-item]）
+// - 卡片光标聚光灯（[data-spotlight]）
+// - 磁吸列表滑动背板（[data-magnet-list] / [data-magnet-item]）
+// - 首页工作台：弹簧分类筛选（.seg-filter）与说说微件切换（[data-shuo-switcher]）
+// - 全局底部提示（serina:toast）
 //
-// 与 ClientRouter 的关系：换页会清空 <html> 上的全部属性（见 src/scripts/bilibili.ts 的注释），
-// 幂等标记不能挂 documentElement。这里不设全局哨兵，改用模块级的 teardown 闭包：
-// 每次 astro:page-load 先拆掉上一轮的 IntersectionObserver / 指针与滚动监听，再按当前 DOM
-// 重建。首次加载与每次换页因此走同一条路径，监听器不会随换页累积。
-//
-// 渐进增强：CSS 默认没有隐藏态。脚本确认 IntersectionObserver 可用后，才给 <html> 加
-// data-motion="on"，隐藏初态才生效；脚本没跑（报错 / 被禁用）时页面保持完整可读。
-//
-// 所有效果只写 transform / opacity；prefers-reduced-motion: reduce 下隐藏态与位移全部关闭。
+// 与 ClientRouter 的关系：每次 astro:before-swap 拆掉旧监听，astro:page-load 按当前 DOM 重建。
 
 const SECTION_SELECTOR = '[data-motion]';
 const ITEM_SELECTOR = '[data-motion-item]';
-/** 同一分区内相邻条目的错位时长；封顶后并行，避免长列表末尾的条目等一秒才入场 */
-const STAGGER_MS = 70;
+const STAGGER_MS = 55;
 const STAGGER_STEPS = 6;
-const PARALLAX_LIMIT = 24;
-const TILT_LIMIT = 4;
 
 type Teardown = () => void;
 
+interface ShuoEntry {
+  time: string;
+  title: string;
+  body: string;
+}
+
 let teardown: Teardown | null = null;
 
-/**
- * 入场：分区内 heading → 文本 → 媒体（DOM 顺序），进入视口后只播一次。
- * 已经在视口里的条目直接标记为已入场 —— 脚本在 load 之后才跑，这时再隐藏一次就是可见的闪烁。
- */
 function initReveal(): Teardown {
   const items = [...document.querySelectorAll<HTMLElement>(`${SECTION_SELECTOR} ${ITEM_SELECTOR}`)];
   if (items.length === 0) return () => {};
@@ -45,7 +41,6 @@ function initReveal(): Teardown {
 
   const root = document.documentElement;
   root.dataset.motion = 'on';
-  // 读一次布局，把隐藏初态先算出来；否则「隐藏 → 显示」在同一帧内完成，CSS 过渡不会启动
   void root.offsetHeight;
 
   const observer = new IntersectionObserver(
@@ -55,7 +50,7 @@ function initReveal(): Teardown {
         reveal(entry.target as HTMLElement);
       }
     },
-    { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
 
   function reveal(item: HTMLElement): void {
@@ -67,8 +62,6 @@ function initReveal(): Teardown {
     if (!item.classList.contains('is-revealed')) observer.observe(item);
   }
 
-  // 键盘 Tab 到还没入场的链接时先把它显形：opacity: 0 不脱离 tab 顺序，
-  // 否则焦点会落在看不见的元素上（滚动本身也会触发 IO，但那是异步的下一帧）。
   const onFocus = (event: FocusEvent): void => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -84,103 +77,228 @@ function initReveal(): Teardown {
   };
 }
 
-/** hero 视差：人像随首屏位置平移，上限 ±24px；55rem 以下（与容器断点一致）关闭。 */
-function initParallax(): Teardown {
-  const portrait = document.querySelector<HTMLElement>('[data-parallax]');
-  const hero = portrait?.closest<HTMLElement>('section');
-  if (!portrait || !hero) return () => {};
+function initSpotlight(): Teardown {
+  if (window.matchMedia('(hover: none)').matches) return () => {};
 
-  const narrow = window.matchMedia('(max-width: 55rem)');
-  let frame = 0;
-  let applied = Number.NaN;
-
-  const update = (): void => {
-    frame = 0;
-    if (narrow.matches) {
-      if (applied !== 0) {
-        portrait.style.removeProperty('transform');
-        applied = 0;
-      }
-      return;
-    }
-    // 量首屏而不是人像本身：人像带着上一帧的 transform，拿它自己的矩形会形成反馈回路
-    const rect = hero.getBoundingClientRect();
-    const progress = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
-    const offset = Math.max(
-      -PARALLAX_LIMIT,
-      Math.min(PARALLAX_LIMIT, -progress * PARALLAX_LIMIT * 2),
-    );
-    const next = Math.round(offset * 10) / 10;
-    if (next === applied) return;
-    applied = next;
-    portrait.style.transform = `translate3d(0, ${next}px, 0)`;
+  const onMove = (event: PointerEvent): void => {
+    if (event.pointerType !== 'mouse') return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const card = target.closest<HTMLElement>('[data-spotlight]');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`);
+    card.style.setProperty('--my', `${(event.clientY - rect.top).toFixed(1)}px`);
   };
 
-  const schedule = (): void => {
-    if (frame === 0) frame = requestAnimationFrame(update);
-  };
-
-  update();
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
-
+  document.addEventListener('pointermove', onMove, { passive: true });
   return () => {
-    if (frame !== 0) cancelAnimationFrame(frame);
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
-    portrait.style.removeProperty('transform');
+    document.removeEventListener('pointermove', onMove);
   };
 }
 
-/** 文章行 tilt：真实指针设备上随指针位置 rotateX / rotateY，上限 4°；(hover: none) 关闭。 */
-function initTilt(): Teardown {
-  if (window.matchMedia('(hover: none)').matches) return () => {};
-  const rows = [...document.querySelectorAll<HTMLElement>('[data-tilt]')];
-  if (rows.length === 0) return () => {};
+function initMagneticLists(): Teardown {
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-magnet-list]')];
+  if (lists.length === 0) return () => {};
 
   const cleanups: Teardown[] = [];
 
-  for (const row of rows) {
-    let frame = 0;
-    let next = '';
+  for (const list of lists) {
+    let backdrop = list.querySelector<HTMLElement>(':scope > .magnet-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'magnet-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      list.prepend(backdrop);
+    }
 
-    const apply = (): void => {
-      frame = 0;
-      row.style.transform = next;
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > [data-magnet-item]')];
+    const clearHover = (): void => {
+      for (const item of items) item.classList.remove('is-hovered');
+      backdrop.style.opacity = '0';
     };
 
-    const onMove = (event: PointerEvent): void => {
-      if (event.pointerType !== 'mouse') return;
-      const rect = row.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      next =
-        `perspective(900px) rotateX(${(-y * 2 * TILT_LIMIT).toFixed(2)}deg) ` +
-        `rotateY(${(x * 2 * TILT_LIMIT).toFixed(2)}deg)`;
-      if (frame === 0) frame = requestAnimationFrame(apply);
+    const moveTo = (item: HTMLElement): void => {
+      if (item.hidden) return;
+      for (const sibling of items) sibling.classList.toggle('is-hovered', sibling === item);
+      backdrop.style.width = `${item.offsetWidth}px`;
+      backdrop.style.height = `${item.offsetHeight}px`;
+      backdrop.style.transform = `translate3d(${item.offsetLeft}px, ${item.offsetTop}px, 0)`;
+      backdrop.style.opacity = '1';
     };
 
-    const reset = (): void => {
-      if (frame !== 0) cancelAnimationFrame(frame);
-      frame = 0;
-      row.style.removeProperty('transform');
+    const onItemEnter = (event: Event): void => {
+      const target = event.currentTarget;
+      if (target instanceof HTMLElement) moveTo(target);
     };
 
-    row.addEventListener('pointermove', onMove);
-    row.addEventListener('pointerleave', reset);
-    row.addEventListener('pointercancel', reset);
+    const onFocusOut = (event: FocusEvent): void => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !list.contains(next)) clearHover();
+    };
+
+    for (const item of items) {
+      item.addEventListener('pointerenter', onItemEnter);
+      item.addEventListener('focusin', onItemEnter);
+    }
+    list.addEventListener('pointerleave', clearHover);
+    list.addEventListener('focusout', onFocusOut);
 
     cleanups.push(() => {
-      if (frame !== 0) cancelAnimationFrame(frame);
-      row.removeEventListener('pointermove', onMove);
-      row.removeEventListener('pointerleave', reset);
-      row.removeEventListener('pointercancel', reset);
-      row.style.removeProperty('transform');
+      for (const item of items) {
+        item.removeEventListener('pointerenter', onItemEnter);
+        item.removeEventListener('focusin', onItemEnter);
+      }
+      list.removeEventListener('pointerleave', clearHover);
+      list.removeEventListener('focusout', onFocusOut);
+      clearHover();
     });
   }
 
   return () => {
-    for (const cleanup of cleanups) cleanup();
+    for (const fn of cleanups) fn();
+  };
+}
+
+function initHomeWorkspace(): Teardown {
+  const cleanups: Teardown[] = [];
+
+  // 1. 弹簧分类筛选条
+  const seg = document.querySelector<HTMLElement>('.seg-filter');
+  if (seg) {
+    const thumb = seg.querySelector<HTMLElement>('.seg-thumb');
+    const buttons = [...seg.querySelectorAll<HTMLButtonElement>('.seg-btn')];
+    const spotlightRow = document.querySelector<HTMLElement>('[data-spotlight-row]');
+    const feed = document.querySelector<HTMLElement>('[data-home-feed]');
+    const feedCount = document.querySelector<HTMLElement>('[data-feed-count]');
+    const rows = feed ? [...feed.querySelectorAll<HTMLElement>('[data-magnet-item]')] : [];
+
+    const positionThumb = (): void => {
+      const active = seg.querySelector<HTMLElement>('.seg-btn.is-active');
+      if (!thumb || !active) return;
+      thumb.style.width = `${active.offsetWidth}px`;
+      thumb.style.height = `${active.offsetHeight}px`;
+      thumb.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+      thumb.style.opacity = '1';
+    };
+
+    const applyCategory = (cat: string): void => {
+      for (const btn of buttons) {
+        const active = btn.dataset.cat === cat;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      }
+
+      if (spotlightRow) spotlightRow.hidden = cat !== 'all';
+
+      let visibleCount = 0;
+      for (const row of rows) {
+        const inSpotlight = row.dataset.inSpotlight === 'true';
+        const show = cat === 'all' ? !inSpotlight : row.dataset.postCat === cat;
+        row.hidden = !show;
+        row.classList.remove('is-hovered');
+        if (show) {
+          visibleCount += 1;
+          row.classList.add('is-revealed');
+        }
+      }
+
+      const backdrop = feed?.querySelector<HTMLElement>(':scope > .magnet-backdrop');
+      if (backdrop) backdrop.style.opacity = '0';
+
+      if (feedCount) {
+        feedCount.textContent = String(cat === 'all' ? rows.length : visibleCount);
+      }
+
+      requestAnimationFrame(positionThumb);
+    };
+
+    const onSegClick = (event: MouseEvent): void => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLButtonElement>('.seg-btn');
+      if (!btn?.dataset.cat) return;
+      applyCategory(btn.dataset.cat);
+    };
+
+    requestAnimationFrame(positionThumb);
+    seg.addEventListener('click', onSegClick);
+    window.addEventListener('resize', positionThumb);
+
+    cleanups.push(() => {
+      seg.removeEventListener('click', onSegClick);
+      window.removeEventListener('resize', positionThumb);
+    });
+  }
+
+  // 2. 侧栏实时说说切换微件
+  const switcher = document.querySelector<HTMLElement>('[data-shuo-switcher]');
+  if (switcher) {
+    let items: ShuoEntry[] = [];
+    try {
+      items = JSON.parse(switcher.dataset.shuoItems ?? '[]') as ShuoEntry[];
+    } catch {
+      items = [];
+    }
+    const nextBtn = switcher.querySelector<HTMLButtonElement>('[data-shuo-next]');
+    const bodyBox = switcher.querySelector<HTMLElement>('[data-shuo-body]');
+    const titleEl = switcher.querySelector<HTMLElement>('[data-shuo-title]');
+    const textEl = switcher.querySelector<HTMLElement>('[data-shuo-text]');
+    const timeEl = switcher.querySelector<HTMLElement>('[data-shuo-time]');
+    const counterEl = switcher.querySelector<HTMLElement>('[data-shuo-counter]');
+    let index = 0;
+
+    const cycle = (): void => {
+      if (items.length <= 1 || !bodyBox || !textEl || !timeEl) return;
+      index = (index + 1) % items.length;
+      const current = items[index];
+      if (titleEl) {
+        titleEl.textContent = current.title;
+        titleEl.hidden = !current.title;
+      }
+      textEl.textContent = current.body;
+      timeEl.textContent = current.time;
+      if (counterEl) counterEl.textContent = `0${index + 1}/0${items.length}`;
+      bodyBox.classList.remove('shuoshuo-slide');
+      void bodyBox.offsetWidth;
+      bodyBox.classList.add('shuoshuo-slide');
+    };
+
+    const onNext = (event: MouseEvent): void => {
+      event.stopPropagation();
+      cycle();
+    };
+
+    nextBtn?.addEventListener('click', onNext);
+    bodyBox?.addEventListener('click', cycle);
+    cleanups.push(() => {
+      nextBtn?.removeEventListener('click', onNext);
+      bodyBox?.removeEventListener('click', cycle);
+    });
+  }
+
+  return () => {
+    for (const fn of cleanups) fn();
+  };
+}
+
+function initToast(): Teardown {
+  let timer = 0;
+  const onToast = (event: Event): void => {
+    const toast = document.getElementById('site-toast');
+    if (!toast) return;
+    const detail = (event as CustomEvent<string>).detail;
+    if (!detail) return;
+    toast.textContent = detail;
+    toast.classList.add('is-show');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove('is-show'), 2000);
+  };
+
+  window.addEventListener('serina:toast', onToast);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('serina:toast', onToast);
   };
 }
 
@@ -188,25 +306,22 @@ function boot(): void {
   teardown?.();
   teardown = null;
 
+  const cleanups: Teardown[] = [initHomeWorkspace(), initToast()];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // 关掉动效时既不加隐藏态，也不注册指针 / 滚动效果
-  if (reduce.matches || typeof IntersectionObserver === 'undefined') return;
+  if (!reduce.matches && typeof IntersectionObserver !== 'undefined') {
+    cleanups.push(initReveal(), initSpotlight(), initMagneticLists());
+  }
 
-  const cleanups = [initReveal(), initParallax(), initTilt()];
   teardown = () => {
     for (let i = cleanups.length - 1; i >= 0; i--) cleanups[i]();
   };
 }
 
-// 换页瞬间就拆掉旧监听：不等到 page-load，旧页面的 window 监听不会在新页面上多跑几百毫秒。
 document.addEventListener('astro:before-swap', () => {
   teardown?.();
   teardown = null;
 });
 
-// 首次加载与每次换页后都只走这一条重建路径（ClientRouter 在 window load 时派发首次事件）
 document.addEventListener('astro:page-load', boot);
 
-// 这个文件没有 import/export，TypeScript 会把它当全局脚本，与 src/scripts/toc.ts 的
-// 顶层 `teardown` 撞名（ts2451）。导出一个空对象把它钉成模块作用域 —— 不要删。
 export {};

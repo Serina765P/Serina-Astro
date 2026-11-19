@@ -3,288 +3,532 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
+import CategoryChip from '../components/primitives/CategoryChip.astro';
 import Container from '../components/primitives/Container.astro';
-import { HERO, SITE, SITE_META } from '../site.config';
+import TagChip from '../components/primitives/TagChip.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import {
+  formatShuoshuoTime,
+  serializeShuoshuo,
+  shuoshuoDayKey,
+  sortShuoshuo,
+  stripShuoshuoTags,
+} from '../lib/shuoshuo';
+import { formatDate, readingTime } from '../lib/utils';
+import { HERO, SITE, SITE_META, tagSlug } from '../site.config';
 
-const posts = (await getCollection('posts')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+const allPosts = (await getCollection('posts')).sort(
+  (a, b) =>
+    Number(b.data.pinned) - Number(a.data.pinned) ||
+    b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const recent = [...posts]
-  .sort(
-    (a, b) =>
-      Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf(),
-  )
-  .slice(0, 6);
 
-// 小站索引（B 版）：只留一行文字，不再拉最近的说说正文与标签云 —— 首页的第一个任务
-// 是让人看到文章列表，索引里的入口导航栏都有。
-const shuoshuoCount = (await getCollection('shuoshuo')).length;
-const tagTotal = new Set(posts.flatMap((post) => post.data.tags)).size;
+const flagship = allPosts[0];
+const secondary =
+  allPosts.find((p) => p.id !== flagship?.id && p.data.categories.includes('小游戏')) ??
+  allPosts[1];
+const spotlightIds = new Set([flagship?.id, secondary?.id].filter(Boolean));
+
+const categoryMap = new Map<string, number>();
+for (const post of allPosts) {
+  for (const name of post.data.categories) {
+    categoryMap.set(name, (categoryMap.get(name) ?? 0) + 1);
+  }
+}
+const categories = [...categoryMap.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .map(([name]) => name);
+
+const shuoshuoAll = sortShuoshuo((await getCollection('shuoshuo')).map(serializeShuoshuo));
+const recentShuo = shuoshuoAll.slice(0, 5).map((item) => ({
+  time: `${shuoshuoDayKey(item.published_at)} ${formatShuoshuoTime(item.published_at)}`,
+  title: item.title,
+  body: stripShuoshuoTags(item.content),
+}));
+const firstShuo = recentShuo[0];
+const tagTotal = new Set(allPosts.flatMap((post) => post.data.tags)).size;
+
+const dockNav = [
+  { label: '首页', href: '/', count: null as number | null, active: true },
+  { label: '归档', href: '/archives/', count: allPosts.length, active: false },
+  { label: '说说', href: '/shuoshuo/', count: shuoshuoAll.length, active: false },
+  { label: '分类', href: '/categories/', count: categories.length, active: false },
+  { label: '标签', href: '/tags/', count: tagTotal, active: false },
+  { label: '友链', href: '/links/', count: null, active: false },
+  { label: '表情', href: '/emoji/', count: null, active: false },
+  { label: '关于', href: '/about/', count: null, active: false },
+];
 ---
 
 <BaseLayout
   title={`${SITE.title} · ${SITE.subtitle}`}
   description={SITE.description}
   pathname="/"
-  mainClass="py-0"
-  heroFont
+  hideDesktopHeader
+  mainClass="py-6 sm:py-10"
 >
-  <!-- 首屏：平色底取代原来的 linear-gradient（屋规：无渐变）。标题 / 说明在首屏直接可读，
-       不参与入场隐藏 —— 它们是访客判断「这是不是我要看的站」的唯一依据。 -->
-  <section class="home-hero" aria-labelledby="home-title">
-    <Container width="standard" class="hero-inner">
-      <div class="hero-copy">
-        <h1 id="home-title" class="hero-title text-display text-ink">{SITE.subtitle}</h1>
-        <!-- 站点说明用 site-info.json 的完整一句：首屏必须有一行 ≥18px 的话说清这是什么
-             （SITE.description 只有一句 slogan，probe 的 name-only-title 认不出来）。
-             20px 的 --ink 取代原来的 15px --sub。 -->
-        <p class="hero-description text-lead text-ink">{SITE_META.description}</p>
-      </div>
-      <div class="hero-portrait" data-parallax>
-        <Image
-          src={HERO.avatar}
-          alt={`${SITE.author} 的头像`}
-          width={160}
-          height={160}
-          layout="fixed"
-          loading="eager"
-          fetchpriority="high"
-          class="hero-avatar"
-        />
-        <span class="hero-caption text-note">芹菜P / SERINA</span>
-      </div>
-    </Container>
-  </section>
+  <Container width="wide">
+    <div class="home-split">
+      <!-- 左侧固定工作台 Dock（Split Dock B 版骨架） -->
+      <aside class="home-dock" aria-label="博客侧栏工作台">
+        <div class="flex items-center gap-3.5">
+          <span class="avatar-ring size-16">
+            <span class="avatar-halo" aria-hidden="true"></span>
+            <Image
+              src={HERO.avatar}
+              alt={`${SITE.author} 的头像`}
+              width={128}
+              height={128}
+              layout="fixed"
+              loading="eager"
+              fetchpriority="high"
+              class="avatar-img size-[59px]"
+            />
+          </span>
+          <div class="min-w-0">
+            <h1 class="truncate text-xl font-extrabold tracking-tight text-ink">{SITE.author}</h1>
+            <p class="font-mono text-note text-sub">Serina765P</p>
+          </div>
+        </div>
 
-  <Container width="standard">
-    <section id="recent" class="recent-section" aria-labelledby="recent-title" data-motion>
-      <div class="section-heading" data-motion-item>
-        <h2 id="recent-title" class="text-heading text-ink">最近写下的</h2>
+        <p class="text-sm leading-relaxed text-sub">{SITE_META.description}</p>
+
+        <nav class="dock-nav" data-magnet-list aria-label="站点导航">
+          {
+            dockNav.map((item) => (
+              <a
+                href={item.href}
+                data-magnet-item
+                aria-current={item.active ? 'page' : undefined}
+                class:list={['dock-nav-item', item.active && 'is-active']}
+              >
+                <span>{item.label}</span>
+                <span class="font-mono text-[11px] text-sub">
+                  {item.count !== null ? item.count : '→'}
+                </span>
+              </a>
+            ))
+          }
+        </nav>
+
         {
-          posts.length > recent.length && (
-            <a href="/archives/" class="archive-link text-note">
-              查看全部 {posts.length} 篇文章{' '}
-              <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
-            </a>
+          firstShuo && (
+            <div
+              class="rounded-[10px] border border-line bg-bg p-3.5"
+              data-spotlight
+              data-shuo-switcher
+              data-shuo-items={JSON.stringify(recentShuo)}
+            >
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <a
+                  href="/shuoshuo/"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-sub transition-colors hover:text-ink"
+                >
+                  <span class="live-dot" aria-hidden="true" />
+                  <span>最近说说</span>
+                </a>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[11px] text-sub" data-shuo-counter>
+                    01/0{recentShuo.length}
+                  </span>
+                  <button
+                    type="button"
+                    data-shuo-next
+                    aria-label="切换下一条说说"
+                    class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-sub transition-colors hover:border-line-hover hover:text-ink"
+                  >
+                    <span>换一条</span>
+                    <Icon name="material-symbols:refresh" class="size-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <div data-shuo-body class="cursor-pointer">
+                <div
+                  data-shuo-title
+                  hidden={!firstShuo.title}
+                  class="mb-1 truncate text-sm font-bold text-ink"
+                >
+                  {firstShuo.title}
+                </div>
+                <p data-shuo-text class="line-clamp-3 text-note leading-relaxed text-sub">
+                  {firstShuo.body}
+                </p>
+                <div data-shuo-time class="mt-2 font-mono text-[11px] text-sub">
+                  {firstShuo.time}
+                </div>
+              </div>
+            </div>
           )
         }
-      </div>
-      <div class="post-list">
-        {
-          recent.map((post) => (
-            <div data-motion-item>
-              <PostCard post={post} variant="directory" />
-            </div>
-          ))
-        }
-      </div>
-    </section>
-  </Container>
 
-  <!-- 小站索引：只保留一行统计与入口。原先的「统计四连 + 最近说说 + 其他页面 + 常用标签」
-       四块把首页当仪表盘布置，区块数比文章还多，视觉重心也压过了正文。 -->
-  <section class="site-index" aria-label="站点索引">
-    <Container width="standard">
-      <p class="index-line">
-        {posts.length} 篇文章 · {shuoshuoCount} 条说说 · {tagTotal} 个标签 · <a href="/search/">搜索</a> · <a
-          href="/shuoshuo/">说说</a
-        > · <a href="/rss.xml">RSS</a> · <a
-          href="https://github.com/Serina765P"
-          target="_blank"
-          rel="noopener">GitHub</a
-        >
-      </p>
-    </Container>
-  </section>
+        <div class="flex items-center gap-2 border-t border-line pt-4">
+          <button
+            type="button"
+            data-cmdk-open
+            class="flex h-9 flex-1 items-center justify-between rounded-lg border border-line bg-bg px-3 text-note text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="material-symbols:search" class="size-4" aria-hidden="true" />
+              <span>搜索</span>
+            </span>
+            <kbd class="font-mono text-[11px]">⌘K</kbd>
+          </button>
+          <ThemeToggle />
+          <a
+            href="https://www.serina.top/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="返回个人主页 serina.top"
+            title="返回个人主页 serina.top"
+            class="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-bg text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink"
+          >
+            <Icon name="material-symbols:open-in-new" class="size-4" aria-hidden="true" />
+          </a>
+        </div>
+      </aside>
+
+      <!-- 右侧主内容区：2:1 置顶焦点区 + C 版磁吸动效文章流 -->
+      <section class="min-w-0" aria-label="博客内容流">
+        <div class="sec-heading mb-5">
+          <h2 class="sec-title">
+            WORKSPACE · 博客内容流 (<span data-feed-count>{allPosts.length}</span>)
+          </h2>
+          <div class="seg-filter" role="tablist" aria-label="按分类筛选文章">
+            <span class="seg-thumb" aria-hidden="true" />
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-cat="all"
+              class="seg-btn is-active"
+            >
+              全部
+            </button>
+            {
+              categories.map((cat) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-cat={cat}
+                  class="seg-btn"
+                >
+                  {cat}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- 2:1 非对称置顶焦点区 -->
+        {
+          flagship && (
+            <div
+              data-spotlight-row
+              class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+            >
+              <article
+                class="spotlight-card card-shimmer svg-draw-group group relative flex flex-col justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md"
+                data-spotlight
+              >
+                <div>
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="svg-draw-badge">
+                        <svg class="svg-draw-svg" aria-hidden="true">
+                          <rect
+                            class="svg-draw-rect"
+                            x="0.75"
+                            y="0.75"
+                            rx="6"
+                            ry="6"
+                            width="calc(100% - 1.5px)"
+                            height="calc(100% - 1.5px)"
+                            pathLength="1"
+                          />
+                        </svg>
+                        <span>{flagship.data.pinned ? '置顶 · 01' : '最新 · 01'}</span>
+                      </span>
+                      {flagship.data.categories[0] && (
+                        <CategoryChip name={flagship.data.categories[0]} link={false} />
+                      )}
+                    </div>
+                    <span class="font-mono text-note text-sub">
+                      <time datetime={flagship.data.date.toISOString()}>
+                        {formatDate(flagship.data.date)}
+                      </time>
+                      {' · '}约 {readingTime(flagship.body ?? '')} 分钟
+                    </span>
+                  </div>
+
+                  <h3 class="text-xl font-extrabold tracking-tight text-ink">
+                    <a
+                      href={`/posts/${flagship.id}/`}
+                      class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
+                    >
+                      {flagship.data.title}
+                    </a>
+                  </h3>
+
+                  {flagship.data.description && (
+                    <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-sub">
+                      {flagship.data.description}
+                    </p>
+                  )}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <ul class="relative z-10 flex flex-wrap gap-1.5" aria-label="标签">
+                    {flagship.data.tags.slice(0, 4).map((tag) => (
+                      <li>
+                        <TagChip href={`/tags/${tagSlug(tag)}/`} label={`#${tag}`} />
+                      </li>
+                    ))}
+                  </ul>
+                  <span class="inline-flex items-center gap-1 text-note font-bold text-ink transition-transform group-hover:translate-x-1">
+                    <span>阅读全文</span>
+                    <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </article>
+
+              {secondary && (
+                <article
+                  class="spotlight-card group relative flex flex-col justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md"
+                  data-spotlight
+                >
+                  <div>
+                    <div class="mb-3 flex items-center justify-between gap-2">
+                      {secondary.data.categories[0] && (
+                        <CategoryChip name={secondary.data.categories[0]} link={false} />
+                      )}
+                      <span class="font-mono text-note text-sub">
+                        约 {readingTime(secondary.body ?? '')} 分钟
+                      </span>
+                    </div>
+
+                    <h3 class="text-lg font-extrabold tracking-tight text-ink">
+                      <a
+                        href={`/posts/${secondary.id}/`}
+                        class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
+                      >
+                        {secondary.data.title}
+                      </a>
+                    </h3>
+
+                    {secondary.data.description && (
+                      <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-sub">
+                        {secondary.data.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 text-note">
+                    <span class="font-mono text-sub">
+                      <time datetime={secondary.data.date.toISOString()}>
+                        {formatDate(secondary.data.date)}
+                      </time>
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-bold text-ink transition-transform group-hover:translate-x-1">
+                      <span>{secondary.data.categories.includes('小游戏') ? '进入体验' : '阅读全文'}</span>
+                      <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                </article>
+              )}
+            </div>
+          )
+        }
+
+        <!-- C 版磁吸动效文章索引列表 -->
+        <div class="kinetic-box" data-magnet-list data-home-feed>
+          {
+            allPosts.map((post) => {
+              const cat = post.data.categories[0] ?? '';
+              const inSpotlight = spotlightIds.has(post.id);
+              const minutes = readingTime(post.body ?? '');
+              return (
+                <article
+                  class="kinetic-row group relative px-4 py-4 sm:px-5"
+                  data-magnet-item
+                  data-post-cat={cat}
+                  data-in-spotlight={inSpotlight ? 'true' : undefined}
+                  hidden={inSpotlight}
+                >
+                  <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      {cat && <CategoryChip name={cat} link={false} />}
+                      <span class="font-mono text-note text-sub">
+                        <time datetime={post.data.date.toISOString()}>
+                          {formatDate(post.data.date)}
+                        </time>
+                      </span>
+                    </div>
+                    <span class="font-mono text-note text-sub">约 {minutes} 分钟</span>
+                  </div>
+
+                  <h3 class="text-base font-bold tracking-tight text-ink">
+                    <a
+                      href={`/posts/${post.id}/`}
+                      class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
+                    >
+                      {post.data.title}
+                    </a>
+                  </h3>
+
+                  {post.data.description && (
+                    <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sub">
+                      {post.data.description}
+                    </p>
+                  )}
+
+                  <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <ul class="relative z-10 flex flex-wrap gap-1.5" aria-label="标签">
+                      {post.data.tags.slice(0, 4).map((tag) => (
+                        <li>
+                          <TagChip href={`/tags/${tagSlug(tag)}/`} label={`#${tag}`} />
+                        </li>
+                      ))}
+                    </ul>
+                    <span class="inline-flex items-center gap-1 text-note font-semibold text-sub transition-all group-hover:translate-x-1 group-hover:text-ink">
+                      <span>阅读</span>
+                      <Icon name="material-symbols:arrow-forward" class="size-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 px-1 text-note text-sub">
+          <span class="font-mono">
+            {allPosts.length} 篇文章 · {shuoshuoAll.length} 条说说 · {tagTotal} 个标签
+          </span>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/archives/" class="font-medium text-ink transition-colors hover:text-brand-strong">
+              查看全部归档 →
+            </a>
+            <span aria-hidden="true">·</span>
+            <a href="/rss.xml" class="transition-colors hover:text-ink">RSS</a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://github.com/Serina765P"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-ink"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </Container>
 </BaseLayout>
 
 <style>
-  @reference '../styles/global.css';
-
-  /* 平色底 + 一档色阶：hero 用 --brand-wash，与吸顶头（--bg）分出色阶，不需要 1px 分隔线 */
-  .home-hero {
-    background: var(--brand-wash);
-  }
-
-  /* 首屏节奏：上下留白走 clamp 的自有档位，hero 与下一节之间的距离归 --space-section */
-  .hero-inner {
+  .home-split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 12rem;
-    gap: 3rem;
-    align-items: center;
-    padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
   }
 
-  .hero-copy {
-    max-width: 36rem;
+  .home-dock {
+    position: sticky;
+    top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 1.25rem;
+    box-shadow: var(--elev-sm);
   }
 
-  .hero-title {
-    font-family: var(--font-hero);
-    /* 显示级衬线需要一点字距撑住骨架，但 0.08em 在 60px 上会把字拆散；0.04em 是上限 */
-    letter-spacing: 0.04em;
-    text-wrap: balance;
+  .dock-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
   }
 
-  .hero-description {
-    max-width: 36rem;
-    margin-top: 1.25rem;
-  }
-
-  .hero-portrait {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-  }
-
-  /* 头像描边走 --line 的 1px outline（不是 box-shadow：探针把静止态投影判 FAIL），
-     内侧 0.35rem 的 --surface 留白环保留 */
-  .hero-avatar {
+  .dock-nav-item {
     position: relative;
     z-index: 1;
-    width: 9rem;
-    height: 9rem;
-    border: 0.35rem solid var(--surface);
-    border-radius: 50%;
-    outline: 1px solid var(--line);
-    outline-offset: 2px;
-    object-fit: cover;
-  }
-
-
-  .hero-caption {
-    color: var(--sub);
-    font-weight: 600;
-    letter-spacing: normal;
-  }
-
-  /* 首屏与「最近写下的」之间的唯一间距来源 */
-  .recent-section {
-    padding-top: var(--space-section);
-  }
-
-  /* 分区内部间距一律小于 --space-section（D3 的层级）：标题到第一行 ≈ 1.75rem，
-     其中 1.25rem 由 PostCard 的行内 padding-top 承担，这里只补 0.5rem。 */
-  .section-heading {
     display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  /* 目录式列表：行间不画线，也不留 gap —— 分隔由 PostCard 的 1.25rem 行内边距承担 */
-  .post-list {
-    display: grid;
-  }
-
-  .archive-link {
-    display: inline-flex;
-    min-height: 2.5rem;
     align-items: center;
-    gap: 0.4rem;
-    color: var(--brand-strong);
-    font-weight: 600;
-    transition: color 180ms ease;
-  }
-
-  /* 小站索引：只有一行文字，不铺底色。原先进这里的是四块「仪表盘」（统计 / 最近说说 /
-     其他页面 / 常用标签），区块数比文章列表还多，视觉重心压过了正文；色带再把它抬成
-     一个「区块」，去掉底色后它就只是一行注脚。 */
-  .site-index {
-    margin-top: max(var(--space-section), 5rem);
-  }
-
-  .index-line {
-    margin: 0;
+    justify-content: space-between;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--sub);
-    font-size: var(--text-base);
+    transition: color 160ms ease;
   }
 
-  .index-line a {
+  .dock-nav-item:hover {
     color: var(--ink);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line);
-    transition:
-      color 180ms ease,
-      border-color 180ms ease;
   }
 
-  .index-line a:hover {
-    color: var(--brand-strong);
-    border-color: var(--brand-strong);
+  .dock-nav-item.is-active {
+    background: var(--surface-elevated);
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: var(--elev-sm);
   }
 
-  .archive-link:hover {
-    color: var(--brand);
+  .dock-nav-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--sig-grad);
   }
 
-  /* 55rem = 容器断点。scoped style 的裸媒体查询取不到 Tailwind 的 --breakpoint-*，
-     所以这里写它的唯一真值。 */
-  @media (max-width: 55rem) {
-    .hero-inner {
-      grid-template-columns: minmax(0, 1fr) 9rem;
-      gap: 2rem;
-    }
-
-    .hero-avatar {
-      width: 7.5rem;
-      height: 7.5rem;
-    }
-
+  /* 仅在可见行之间画细线（跳过前面隐藏的 spotlight 条目） */
+  .kinetic-box .kinetic-row {
+    border-top: 0;
   }
 
-  @media (max-width: 48rem) {
-    .hero-inner {
-      grid-template-columns: minmax(0, 1fr) 6.5rem;
-      gap: 1rem;
-      padding-block: 1.75rem;
-    }
-
-    .hero-avatar {
-      width: 5.75rem;
-      height: 5.75rem;
-      border-width: 0.25rem;
-    }
-
-
+  .kinetic-box .kinetic-row:not([hidden]) ~ .kinetic-row:not([hidden]) {
+    border-top: 1px solid var(--line);
   }
 
-  @media (max-width: 36rem) {
-    .hero-inner {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.25rem;
-      padding-block: 1.5rem 1.75rem;
-    }
-
-    .hero-portrait {
-      grid-row: 2;
-      display: flex;
-      justify-content: flex-start;
-      gap: 1rem;
-    }
-
-    .hero-copy {
-      grid-row: 1;
-    }
-
-    .hero-description {
-      max-width: none;
-    }
-
-    .hero-avatar {
-      width: 4.5rem;
-      height: 4.5rem;
-    }
-
+  .kinetic-box .kinetic-row.is-hovered,
+  .kinetic-box .kinetic-row.is-hovered ~ .kinetic-row:not([hidden]) {
+    border-top-color: transparent;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .archive-link,
-    .index-line a {
-      transition: none;
+  /* 只屏蔽紧随 hovered 后面的那一行上边框，后面的行仍保留 */
+  .kinetic-box .kinetic-row.is-hovered ~ .kinetic-row:not([hidden]) ~ .kinetic-row:not([hidden]) {
+    border-top-color: var(--line);
+  }
+
+  @media (max-width: 63.99rem) {
+    .home-split {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .home-dock {
+      position: static;
+    }
+
+    .dock-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .dock-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

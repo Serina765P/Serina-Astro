@@ -48,6 +48,9 @@
       btn.classList.toggle('is-copied', ok);
       btn.setAttribute('aria-label', ok ? '已复制' : '复制失败');
       btn.querySelectorAll('.code-copy-icon').forEach((el) => el.classList.toggle('hidden'));
+      if (ok) {
+        window.dispatchEvent(new CustomEvent('serina:toast', { detail: '已复制代码到剪贴板' }));
+      }
       setTimeout(() => {
         btn.classList.remove('is-copied');
         btn.setAttribute('aria-label', '复制代码');

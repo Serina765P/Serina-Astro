@@ -7,21 +7,70 @@ const year = yearInShanghai(new Date());
 const range = year > SITE.since ? `${SITE.since} - ${year}` : String(SITE.since);
 ---
 
-<footer class="pb-10 pt-4">
-  <Container width="standard" class="text-center text-base text-sub">
+<footer class="mt-12 border-t border-line py-9">
+  <Container width="standard" class="text-center text-note text-sub">
     <p>
       © {range}
-      {" "}
-      <a href="/" class="text-wash-pink-deep transition-colors hover:text-wash-rose-deep">{SITE.author}</a>
-      {" "}·{" "}
+      {' '}
+      <a href="/" class="font-medium text-ink transition-colors hover:text-brand-strong">{SITE.author}</a>
+      {' '}·{' '}
+      <span class="font-mono">blog.serina.top</span>
+      {' '}·{' '}
       <a
         href="https://www.serina.top/"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-brand-strong transition-colors hover:text-brand"
+        class="text-brand-strong transition-colors hover:text-ink"
       >个人主页</a>
-      {" "}· Powered by{" "}
-      <a href="https://astro.build" target="_blank" rel="noopener" class="transition-colors hover:text-wash-pink-deep">Astro</a>
+      {' '}· Powered by{' '}
+      <a href="https://astro.build" target="_blank" rel="noopener" class="transition-colors hover:text-ink">Astro</a>
     </p>
+
+    <div class="mt-3 flex flex-wrap items-center justify-center gap-2 font-semibold" aria-label="偶像大师企划分支">
+      <span class="branch-765">765AS</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-cg">Cinderella</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-ml">Million</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-sidem">SideM</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-sc">Shiny</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-gk">Gakuen</span>
+      <span aria-hidden="true">·</span>
+      <span class="branch-valiv">vα-liv</span>
+    </div>
   </Container>
 </footer>
+
+<style>
+  .branch-765 {
+    color: #c92848;
+    color: light-dark(#c92848, #f34f6d);
+  }
+  .branch-cg {
+    color: #1969a8;
+    color: light-dark(#1969a8, #2681c8);
+  }
+  .branch-ml {
+    color: #9e6e00;
+    color: light-dark(#9e6e00, #ffc30b);
+  }
+  .branch-sidem {
+    color: #087a5e;
+    color: light-dark(#087a5e, #0fbe94);
+  }
+  .branch-sc {
+    color: #2f69b2;
+    color: light-dark(#2f69b2, #8dbbff);
+  }
+  .branch-gk {
+    color: #b56600;
+    color: light-dark(#b56600, #f39800);
+  }
+  .branch-valiv {
+    color: #545963;
+    color: light-dark(#545963, #8f96a3);
+  }
+</style>

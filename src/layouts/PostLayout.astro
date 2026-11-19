@@ -72,9 +72,7 @@ const showToc = data.toc !== false && !data.categories.includes('小游戏');
        正文列 ≥620。用 gap-10（40px）只剩 617，会把 40em 的正文压到 620 以下。 -->
   <Container width="wide" class="flex justify-center gap-8">
     <article class="min-w-0 max-w-5xl flex-1">
-      <!-- 文章面板（D3）：无描边、无圆角、无阴影 —— 用 --surface 比页面 --bg 高一档色阶
-           划出阅读区，边界不再靠 1px 线条。 -->
-      <div class="post-panel bg-surface p-5 sm:p-8 lg:p-10">
+      <div class="post-panel rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-8 lg:p-10">
         <header class="mb-9">
           <!-- 分类 chip 从 h1 上方移到元信息行（屋规：标题上方不放小标签）。放在 h1 之后
                既保住了分类入口，也不再被探针判成 eyebrow。 -->
@@ -104,7 +102,7 @@ const showToc = data.toc !== false && !data.categories.includes('小游戏');
               <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="标签">
                 {data.tags.map((tag) => (
                   <li>
-                    <TagChip href={`/tags/${tagSlug(tag)}/`} label={`# ${tag}`} />
+                    <TagChip href={`/tags/${tagSlug(tag)}/`} label={`#${tag}`} />
                   </li>
                 ))}
               </ul>
@@ -124,12 +122,12 @@ const showToc = data.toc !== false && !data.categories.includes('小游戏');
       <nav class="mt-6 grid gap-3 sm:grid-cols-2" aria-label="上一篇下一篇">
         {
           older ? (
-            <Card as="a" href={`/posts/${older.id}/`} class="group p-4">
+            <Card as="a" href={`/posts/${older.id}/`} data-spotlight class="group p-4">
               <span class="flex items-center gap-1 text-note text-sub">
                 <Icon name="material-symbols:keyboard-arrow-left" class="size-4" aria-hidden="true" />
                 上一篇
               </span>
-              <span class="mt-1 line-clamp-1 block text-base text-ink group-hover:text-wash-pink-deep">
+              <span class="mt-1 line-clamp-1 block text-base font-semibold text-ink transition-colors group-hover:text-brand-strong">
                 {older.data.title}
               </span>
             </Card>
@@ -139,12 +137,12 @@ const showToc = data.toc !== false && !data.categories.includes('小游戏');
         }
         {
           newer && (
-            <Card as="a" href={`/posts/${newer.id}/`} class="group p-4 text-right">
+            <Card as="a" href={`/posts/${newer.id}/`} data-spotlight class="group p-4 text-right">
               <span class="flex items-center justify-end gap-1 text-note text-sub">
                 下一篇
                 <Icon name="material-symbols:keyboard-arrow-right" class="size-4" aria-hidden="true" />
               </span>
-              <span class="mt-1 line-clamp-1 block text-base text-ink group-hover:text-wash-pink-deep">
+              <span class="mt-1 line-clamp-1 block text-base font-semibold text-ink transition-colors group-hover:text-brand-strong">
                 {newer.data.title}
               </span>
             </Card>
@@ -170,17 +168,12 @@ const showToc = data.toc !== false && !data.categories.includes('小游戏');
 </BaseLayout>
 
 <style>
-  /* 文章标题是五档字号（D2）的唯一例外，原因写在前面：display 档是给 6–10 字的页面标题
-     准备的，31 字的中文长标题在 60px 下断成 3 行反而更难读。长标题的换行约束优先于
-     刻度整齐：390 宽 28px，1440 宽封顶 36.8px，大约每行 17–20 个汉字。
-     C 方向：标题与正文 h2 用系统衬线栈（思源宋体优先、SimSun 回退），与首页 hero 的
-     明朝体呼应；不加载 webfont。 */
   .post-title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 2.5vw, 2.3rem);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.4;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
   }
 
   /* 正文列（--measure = 40 × --prose-size = 680px @17px 正文档）在面板内居中：标题、元信息、

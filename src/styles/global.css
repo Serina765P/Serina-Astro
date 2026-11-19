@@ -16,104 +16,119 @@
    亮/暗成对存放，语义层只引用、不复制；改色只改这里。
    静态强调阶（--paint-accent-50..950）不随配色翻转，见本块末尾。 */
 :root {
-  --paint-bg-light: #f3f4f2;
-  --paint-bg-dark: #1e2327;
-  --paint-surface-light: #ffffff;
-  --paint-surface-dark: #272d32;
-  --paint-surface-2-light: #e7ebee;
-  --paint-surface-2-dark: #333b41;
-  --paint-ink-light: #20262b;
-  --paint-ink-dark: #eef2f3;
-  --paint-body-light: #3f474d;
-  --paint-body-dark: #d2dadf;
-  --paint-sub-light: #5e6870;
-  --paint-sub-dark: #aeb9bf;
-  --paint-on-wash-light: #1f2930;
-  --paint-on-wash-dark: #eef2f3;
-  --paint-line-light: rgb(31 41 48 / 0.16);
-  --paint-line-dark: rgb(238 242 243 / 0.16);
-  --paint-code-bg-light: #262d34;
-  --paint-code-bg-dark: #14191d;
-  --paint-code-ink-light: #eef3f5;
-  --paint-code-ink-dark: #e1e8eb;
+  --paint-bg-light: #ffffff;
+  --paint-bg-dark: #0a0a0a;
+  --paint-surface-light: #f8f9fa;
+  --paint-surface-dark: #141414;
+  --paint-surface-2-light: #eef0f3;
+  --paint-surface-2-dark: #1e1e1e;
+  --paint-surface-elevated-light: #ffffff;
+  --paint-surface-elevated-dark: #1a1a1a;
+  --paint-ink-light: #1a1a1a;
+  --paint-ink-dark: #e5e5e5;
+  --paint-body-light: #2d3138;
+  --paint-body-dark: #cccccc;
+  --paint-sub-light: #595e66;
+  --paint-sub-dark: #9a9a9a;
+  --paint-on-wash-light: #1a1a1a;
+  --paint-on-wash-dark: #e5e5e5;
+  --paint-line-light: #e5e5e5;
+  --paint-line-dark: #262626;
+  --paint-line-hover-light: #cccccc;
+  --paint-line-hover-dark: #3a3a3a;
+  --paint-code-bg-light: #16181c;
+  --paint-code-bg-dark: #111113;
+  --paint-code-ink-light: #eef2f5;
+  --paint-code-ink-dark: #e5e7eb;
 
-  /* 首页品牌色：芹菜 / せりな的人名识别，不与分类色相混用。
-     暗色软底由品牌蓝混入表面色 —— 表面色取原始值，避免在 light-dark() 里再套一层。 */
+  /* 玻璃顶栏、聚光灯、高对比 CTA 与层次阴影：对齐 www.serina.top */
+  --paint-nav-bg-light: rgb(255 255 255 / 0.8);
+  --paint-nav-bg-dark: rgb(10 10 10 / 0.78);
+  --paint-spotlight-light: rgb(120 139 197 / 0.11);
+  --paint-spotlight-dark: rgb(120 139 197 / 0.14);
+  --paint-cta-bg-light: #1a1a1a;
+  --paint-cta-bg-dark: #e5e5e5;
+  --paint-cta-fg-light: #ffffff;
+  --paint-cta-fg-dark: #0a0a0a;
+  --paint-shadow-color-sm-light: rgb(0 0 0 / 0.05);
+  --paint-shadow-color-sm-dark: rgb(0 0 0 / 0.35);
+  --paint-shadow-color-md-light: rgb(0 0 0 / 0.07);
+  --paint-shadow-color-md-dark: rgb(0 0 0 / 0.5);
+  --paint-shadow-color-lg-light: rgb(0 0 0 / 0.1);
+  --paint-shadow-color-lg-dark: rgb(0 0 0 / 0.65);
+
+  /* 品牌色与偶像应援色：克制用于氛围光晕、特征渐变线与交互边框，不染灰底色 */
   --paint-brand-light: #788bc5;
-  --paint-brand-dark: #9cace0;
-  --paint-brand-strong-light: #5269ad;
-  --paint-brand-strong-dark: #c0caf0;
-  --paint-brand-soft-light: #eef1fa;
+  --paint-brand-dark: #93a6e0;
+  --paint-brand-strong-light: #3b55a4;
+  --paint-brand-strong-dark: #9ab0eb;
+  --paint-brand-soft-light: #f0f3fa;
   --paint-brand-soft-dark: color-mix(
     in srgb,
-    var(--paint-brand-light) 24%,
+    var(--paint-brand-light) 22%,
     var(--paint-surface-dark)
   );
-  --paint-brand-wash-light: #f7f8fc;
+  --paint-brand-wash-light: #f5f7fc;
   --paint-brand-wash-dark: color-mix(
     in srgb,
     var(--paint-brand-light) 10%,
     var(--paint-surface-dark)
   );
   --paint-brand-on-light: #ffffff;
-  --paint-brand-on-dark: #20262b;
+  --paint-brand-on-dark: #0a0a0a;
 
-  /* 语义色相（wash）：亮色是信息色本身，暗色是同一色相的深色变体 */
-  --paint-pink-light: #c98b79;
-  --paint-pink-dark: #7b5049;
-  --paint-pink-deep-light: #875044;
-  --paint-pink-deep-dark: #e0aa98;
-  --paint-mist-light: #91a9b7;
-  --paint-mist-dark: #506874;
-  --paint-mist-deep-light: #4b6877;
-  --paint-mist-deep-dark: #a6c1cc;
-  --paint-sage-light: #8fae9a;
-  --paint-sage-dark: #536b5b;
-  --paint-sage-deep-light: #42634e;
-  --paint-sage-deep-dark: #a9c7b2;
-  --paint-sand-light: #cbb28c;
-  --paint-sand-dark: #6e5b3e;
-  --paint-sand-deep-light: #7d6238;
-  --paint-sand-deep-dark: #d3bd90;
-  --paint-clay-light: #c18b78;
-  --paint-clay-dark: #6c4840;
-  --paint-clay-deep-light: #74463a;
-  --paint-clay-deep-dark: #d4a08f;
-  --paint-rose-light: #cc8179;
-  --paint-rose-dark: #76413c;
-  --paint-rose-deep-light: #8c3f38;
-  --paint-rose-deep-dark: #d59c93;
+  /* 语义色相（wash）：亮色保持柔和易读，暗色降饱和并抬深；文字 deep 阶均通过 AA */
+  --paint-pink-light: #d49a96;
+  --paint-pink-dark: #6b4346;
+  --paint-pink-deep-light: #3b55a4;
+  --paint-pink-deep-dark: #8fa6e8;
+  --paint-mist-light: #98b1c4;
+  --paint-mist-dark: #3c5566;
+  --paint-mist-deep-light: #4c6478;
+  --paint-mist-deep-dark: #9eb4c8;
+  --paint-sage-light: #8cc2bd;
+  --paint-sage-dark: #385c59;
+  --paint-sage-deep-light: #2d6b66;
+  --paint-sage-deep-dark: #7ec8c2;
+  --paint-sand-light: #d4be92;
+  --paint-sand-dark: #5e4f34;
+  --paint-sand-deep-light: #7a5c28;
+  --paint-sand-deep-dark: #dfc184;
+  --paint-clay-light: #cfa092;
+  --paint-clay-dark: #5e3f38;
+  --paint-clay-deep-light: #8c4a3c;
+  --paint-clay-deep-dark: #e3a090;
+  --paint-rose-light: #d99290;
+  --paint-rose-dark: #6b393b;
+  --paint-rose-deep-light: #b8252a;
+  --paint-rose-deep-dark: #f08084;
 
-  /* 实底上的文字（404 按钮）：亮色白字压玫瑰深底，暗色深字压玫瑰浅底 */
+  /* 实底上的文字 */
   --paint-on-accent-light: #ffffff;
   --paint-on-accent-dark: var(--paint-accent-950);
-  --paint-action-bg-light: var(--paint-clay-deep-light);
-  --paint-action-bg-dark: var(--paint-clay-dark);
+  --paint-action-bg-light: #1a1a1a;
+  --paint-action-bg-dark: #2f4378;
 
-  /* 交互 chip / 分类胶囊：亮暗各一套，规则见各自小节 */
-  --paint-chip-bg-hover-light: var(--paint-accent-100);
-  --paint-chip-bg-hover-dark: color-mix(
-    in srgb,
-    var(--paint-pink-dark) 22%,
-    var(--paint-surface-dark)
-  );
-  --paint-chip-fg-hover-light: var(--paint-accent-700);
-  --paint-chip-fg-hover-dark: #eef2f3;
+  /* 交互 chip / 分类胶囊 */
+  --paint-chip-bg-hover-light: #e4e8f2;
+  --paint-chip-bg-hover-dark: #22252e;
+  --paint-chip-fg-hover-light: #1a1a1a;
+  --paint-chip-fg-hover-dark: #e5e5e5;
   --paint-cat-on-light: var(--paint-on-wash-light);
   --paint-cat-on-dark: var(--paint-ink-dark);
 
-  /* 静态强调阶：不随配色翻转 —— ::selection / 搜索高亮 / 404 按钮依赖这一点 */
-  --paint-accent-50: #f4f7f8;
-  --paint-accent-100: #e5ecef;
-  --paint-accent-200: #cddbe0;
-  --paint-accent-300: #aec5ce;
-  --paint-accent-400: #91acb7;
-  --paint-accent-500: #718f9a;
-  --paint-accent-600: #5b7884;
-  --paint-accent-700: #405e6a;
-  --paint-accent-800: #334c56;
-  --paint-accent-900: #2a3d45;
-  --paint-accent-950: #1c2a30;
+  /* 静态强调阶（中性蓝灰阶）：::selection / 搜索高亮 / 按钮依赖这一点 */
+  --paint-accent-50: #f8f9fa;
+  --paint-accent-100: #eef0f3;
+  --paint-accent-200: #dde4f7;
+  --paint-accent-300: #c9d4f2;
+  --paint-accent-400: #9ab0eb;
+  --paint-accent-500: #788bc5;
+  --paint-accent-600: #4c64a8;
+  --paint-accent-700: #2f4378;
+  --paint-accent-800: #223159;
+  --paint-accent-900: #1a1a1a;
+  --paint-accent-950: #0a0a0a;
 }
 
 /* ── 语义层：亮/暗只写一对值，取哪一侧由 color-scheme 决定 ──
@@ -128,13 +143,24 @@
   --bg: var(--paint-bg-light);
   --surface: var(--paint-surface-light);
   --surface-2: var(--paint-surface-2-light);
+  --surface-elevated: var(--paint-surface-elevated-light);
   --ink: var(--paint-ink-light);
   --body: var(--paint-body-light);
   --sub: var(--paint-sub-light);
   --on-wash: var(--paint-on-wash-light);
   --line: var(--paint-line-light);
+  --line-hover: var(--paint-line-hover-light);
   --code-bg: var(--paint-code-bg-light);
   --code-ink: var(--paint-code-ink-light);
+  --spotlight: var(--paint-spotlight-light);
+  --cta-bg: var(--paint-cta-bg-light);
+  --cta-fg: var(--paint-cta-fg-light);
+  --shadow-color-sm: var(--paint-shadow-color-sm-light);
+  --shadow-color-md: var(--paint-shadow-color-md-light);
+  --shadow-color-lg: var(--paint-shadow-color-lg-light);
+  --elev-sm: 0 1px 3px var(--shadow-color-sm);
+  --elev-md: 0 6px 20px var(--shadow-color-md);
+  --elev-lg: 0 12px 32px var(--shadow-color-lg);
 
   --paint-brand: var(--paint-brand-light);
   --paint-brand-strong: var(--paint-brand-strong-light);
@@ -157,18 +183,13 @@
 
   --on-accent: var(--paint-on-accent-light);
   --action-bg: var(--paint-action-bg-light);
-  /* 静态强调阶不能直接用在需要翻色的地方（暗色下会闪出近白色块）：
-     · --accent-solid 实底（404 回首页按钮）
-     · --mark-bg / --mark-ink 搜索命中高亮
-     现代路径在下面 @supports 里成对翻转，不依赖 .dark 类。 */
   --accent-solid: var(--paint-accent-700);
   --mark-bg: var(--paint-accent-200);
   --mark-ink: var(--paint-accent-900);
 
-  /* 吸顶头取不透明底色（去玻璃感）：半透明 + backdrop-blur 会让滚动内容透上来。
-     直接别名 --bg，随 color-scheme 自动跟随，不需要第二套取值。 */
-  --nav-bg: var(--bg);
-  /* 首页品牌色别名：消费方只认 --brand-*，不直接摸颜料阶 */
+  /* 毛玻璃吸顶头底色 */
+  --nav-bg: var(--paint-nav-bg-light);
+  /* 首页品牌色别名 */
   --brand: var(--paint-brand);
   --brand-strong: var(--paint-brand-strong);
   --brand-soft: var(--paint-brand-soft);
@@ -176,6 +197,14 @@
   --brand-on: var(--paint-brand-on);
   /* 实底上的文字：两种配色下都是白字 */
   --on-action: #ffffff;
+
+  /* 个人主页签名色 & 渐变线 */
+  --idol-nao: #788bc5;
+  --idol-haruka: #e22b30;
+  --idol-chihaya: #2743d2;
+  --idol-reika: #5aa39d;
+  --idol-arisa: #b54461;
+  --sig-grad: linear-gradient(90deg, var(--idol-nao), var(--idol-haruka));
 }
 
 /* 现代路径：light-dark() 按 color-scheme 取亮/暗；旧引擎在规则层跳过整块，基础值不受影响 */
@@ -184,13 +213,34 @@
     --bg: light-dark(var(--paint-bg-light), var(--paint-bg-dark));
     --surface: light-dark(var(--paint-surface-light), var(--paint-surface-dark));
     --surface-2: light-dark(var(--paint-surface-2-light), var(--paint-surface-2-dark));
+    --surface-elevated: light-dark(
+      var(--paint-surface-elevated-light),
+      var(--paint-surface-elevated-dark)
+    );
     --ink: light-dark(var(--paint-ink-light), var(--paint-ink-dark));
     --body: light-dark(var(--paint-body-light), var(--paint-body-dark));
     --sub: light-dark(var(--paint-sub-light), var(--paint-sub-dark));
     --on-wash: light-dark(var(--paint-on-wash-light), var(--paint-on-wash-dark));
     --line: light-dark(var(--paint-line-light), var(--paint-line-dark));
+    --line-hover: light-dark(var(--paint-line-hover-light), var(--paint-line-hover-dark));
     --code-bg: light-dark(var(--paint-code-bg-light), var(--paint-code-bg-dark));
     --code-ink: light-dark(var(--paint-code-ink-light), var(--paint-code-ink-dark));
+    --nav-bg: light-dark(var(--paint-nav-bg-light), var(--paint-nav-bg-dark));
+    --spotlight: light-dark(var(--paint-spotlight-light), var(--paint-spotlight-dark));
+    --cta-bg: light-dark(var(--paint-cta-bg-light), var(--paint-cta-bg-dark));
+    --cta-fg: light-dark(var(--paint-cta-fg-light), var(--paint-cta-fg-dark));
+    --shadow-color-sm: light-dark(
+      var(--paint-shadow-color-sm-light),
+      var(--paint-shadow-color-sm-dark)
+    );
+    --shadow-color-md: light-dark(
+      var(--paint-shadow-color-md-light),
+      var(--paint-shadow-color-md-dark)
+    );
+    --shadow-color-lg: light-dark(
+      var(--paint-shadow-color-lg-light),
+      var(--paint-shadow-color-lg-dark)
+    );
 
     --paint-brand: light-dark(var(--paint-brand-light), var(--paint-brand-dark));
     --paint-brand-strong: light-dark(
@@ -242,13 +292,22 @@
     --bg: var(--paint-bg-dark);
     --surface: var(--paint-surface-dark);
     --surface-2: var(--paint-surface-2-dark);
+    --surface-elevated: var(--paint-surface-elevated-dark);
     --ink: var(--paint-ink-dark);
     --body: var(--paint-body-dark);
     --sub: var(--paint-sub-dark);
     --on-wash: var(--paint-on-wash-dark);
     --line: var(--paint-line-dark);
+    --line-hover: var(--paint-line-hover-dark);
     --code-bg: var(--paint-code-bg-dark);
     --code-ink: var(--paint-code-ink-dark);
+    --nav-bg: var(--paint-nav-bg-dark);
+    --spotlight: var(--paint-spotlight-dark);
+    --cta-bg: var(--paint-cta-bg-dark);
+    --cta-fg: var(--paint-cta-fg-dark);
+    --shadow-color-sm: var(--paint-shadow-color-sm-dark);
+    --shadow-color-md: var(--paint-shadow-color-md-dark);
+    --shadow-color-lg: var(--paint-shadow-color-lg-dark);
 
     --paint-brand: var(--paint-brand-dark);
     --paint-brand-strong: var(--paint-brand-strong-dark);
@@ -404,31 +463,16 @@
    同页叠加后比旧版更花；现在填充色与 --cat-* token 一起退场，组件在 CategoryChip.astro。 */
 
 @theme {
-  /* 正文字体：系统栈（R4）。拉丁取 system-ui / Segoe UI，CJK 逐级回退
-     PingFang（macOS / iOS）→ Hiragino（旧 Mac）→ 雅黑（Windows）→ Noto / 思源（Linux / Android）
-     → 文泉驿。不再请求 ZeoSeven 的四档正文 CSS：真实字重因平台而异（雅黑 400 / 700，
-     PingFang 含 500 / 600），缺档时回落到最近的真实字重
-     （font-synthesis-weight: none，不合成假粗体），
-     字重层级见 @layer base 与 .prose 规则。hero 的朝华明朝体仍是本地子集，见 --font-hero。 */
+  /* 正文字体与标题字体：现代无衬线栈，对齐 www.serina.top（Inter 优先，逐级回退系统 CJK） */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC',
     'WenQuanYi Micro Hei', sans-serif;
 
-  /* 文章标题的衬线栈（C 方向）：第一优先是构建期生成的 Noto Serif SC 700 子集
-     （scripts/build-heading-font.mjs → public/fonts/heading-serif.css，只含文章 h1 / h2
-     用到的约 363 个字，~70KB，运行时自托管）。子集没生成时继续按系统栈回退：
-     Source Han Serif SC（用户本机装了思源）→ Noto Serif CJK SC（Linux / Android）→
-     Songti SC（macOS）→ SimSun（Windows，观感较差但可用）。
-     正文仍是 --font-sans；衬线只给文章 h1 / h2，h3 / h4 保持无衬线避免小字号发虚。 */
-  --font-serif:
-    'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif;
+  --font-serif: var(--font-sans);
+  --font-hero: var(--font-sans);
 
-  /* 首页 hero 大标题：朝华标题明朝体（item 2101，单字重 Bold 700） */
-  --font-hero: 'ZhaohuaMinA Bold', 'Songti SC', 'SimSun', serif;
-
-  /* 玫瑰阶（S13）：值指向 :root 的颜料阶，类名 accent-* 不变。
-     静态 —— 暗色下不翻转，::selection / 搜索高亮 / 404 按钮依赖这一点 */
+  /* 玫瑰阶（S13）：值指向 :root 的颜料阶，类名 accent-* 不变。 */
   --color-accent-50: var(--paint-accent-50);
   --color-accent-100: var(--paint-accent-100);
   --color-accent-200: var(--paint-accent-200);
@@ -441,10 +485,6 @@
   --color-accent-900: var(--paint-accent-900);
   --color-accent-950: var(--paint-accent-950);
 
-  /* 卡片阴影已删除（D3）：卡片不再浮起，只靠 --surface 与 --bg 的色阶差与页面分开。
-     阴影只留给真正压在别的像素之上的素材（下两条）。 */
-  /* 素材阴影（专辑封面 / 灯箱）：收敛 ImasAlbum 与 Lightbox 的硬编码 rgb()
-     hover 值先如实照搬现状（纯黑 20%），是否回暖调由消费点一并决定 */
   --shadow-media: 0 2px 10px rgb(31 41 48 / 0.16);
   --shadow-media-hover: 0 4px 14px rgb(0 0 0 / 0.24);
 
@@ -508,11 +548,7 @@
   --prose-size: 1.0625rem;
   --measure: calc(40 * var(--prose-size));
 
-  /* 卡片圆角不再是 token：`@utility card-surface` 直接写 `rounded-none`，没有第二个真值；
-     消费点若需要读值，再加 token 并让 recipe 引用它（同 --radius-chip / --radius-panel 的处理）。
-     素材圆角（S16）：专辑封面 / 无封面占位。与卡片同一口径取 0（D3）—— 圆角二选一，不留中间档；
-     全圆只留给 chip / 胶囊（rounded-full 是形状而非卡片语言） */
-  --radius-media: 0;
+  --radius-media: 10px;
 
   --font-mono:
     ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
@@ -523,6 +559,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-elevated: var(--surface-elevated);
   --color-ink: var(--ink);
   --color-body: var(--body);
   --color-sub: var(--sub);
@@ -553,7 +590,10 @@
   --color-mark-ink: var(--mark-ink);
   --color-action: var(--action-bg);
   --color-on-action: var(--on-action);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-fg: var(--cta-fg);
   --color-line: var(--line);
+  --color-line-hover: var(--line-hover);
   --color-nav: var(--nav-bg);
   --color-code-bg: var(--code-bg);
   --color-code-ink: var(--code-ink);
@@ -562,6 +602,10 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-wash: var(--brand-wash);
   --color-brand-on: var(--brand-on);
+
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
 
   --color-wash-pink: var(--wash-pink);
   --color-wash-pink-deep: var(--wash-pink-deep);
@@ -577,17 +621,13 @@
   --color-wash-rose-deep: var(--wash-rose-deep);
 }
 
-/* ── 卡片 recipe（P1-2）：Astro 侧走 <Card> 组件，JS 侧（搜索结果 li 由脚本拼 className）走这两条
-   utility，两条消费路径共用同一份定义。card-surface = 静止态外观；card-lift = 悬停抬升。
-
-   D3：卡片不描边、不投影、不圆角 —— 与页面的分隔只靠 --surface 与 --bg 的色阶差；
-   抬升也只走 transform，不加阴影（阴影留给真正浮在内容之上的素材，见 --shadow-media）。 ── */
+/* ── 卡片 recipe（统一 12px 圆角 + 1px 描边 + 光晕抬升）── */
 @utility card-surface {
-  @apply rounded-none bg-surface;
+  @apply rounded-xl border border-line bg-surface shadow-sm;
 }
 
 @utility card-lift {
-  @apply transition-transform hover:-translate-y-0.5;
+  @apply transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md;
 }
 
 /* ── 层级（S17）：Tailwind 的 --z-* 不是命名空间，须用 @utility 转成工具类 ──
@@ -673,6 +713,17 @@
     @apply bg-bg font-sans text-body antialiased transition-colors duration-300;
   }
 
+  header,
+  main,
+  footer {
+    position: relative;
+  }
+
+  main,
+  footer {
+    z-index: 1;
+  }
+
   /* 选中色：静态强调阶不随配色翻转，取哪一档由 color-scheme 决定（回退用亮色一档） */
   ::selection {
     background-color: var(--color-accent-200);
@@ -681,16 +732,14 @@
     color: light-dark(var(--color-accent-950), var(--color-accent-50));
   }
 
-  /* 锚点定位不被吸顶导航遮挡（S15）：唯一来源 = --header-h（吸顶头高度）+ 1.5rem 呼吸缝。
-     注意本选择器只有 (0,1,0)，别在别处再写 scroll-margin-top（如 prose-headings:scroll-mt-*)，
-     那会变成第二套取值、且以更高层叠序压掉这里 */
+  /* 锚点定位不被吸顶导航遮挡（S15）：唯一来源 = --header-h（吸顶头高度）+ 1.5rem 呼吸缝。 */
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
 
-  /* Shiki 代码块：单暗色主题（github-dark-dimmed），底色按亮/暗切换为暖炭 */
+  /* Shiki 代码块：10px 面板圆角 + 1px 描边 */
   .astro-code {
-    @apply overflow-x-auto rounded-2xl border border-transparent text-sm;
+    @apply overflow-x-auto rounded-[10px] border border-line text-sm;
     background-color: var(--code-bg) !important;
   }
   .astro-code code {
@@ -718,6 +767,443 @@
 }
 
 @layer components {
+  /* ── 现代光晕氛围层（www.serina.top DNA）：固定在底层，内容层 z-1 之上 ── */
+  .site-aura {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .site-aura__layer {
+    position: absolute;
+    inset: -14%;
+    will-change: transform;
+  }
+
+  .site-aura__layer--a {
+    background:
+      radial-gradient(46% 42% at 18% 16%, rgb(120 139 197 / 0.14), transparent 68%),
+      radial-gradient(38% 36% at 84% 20%, rgb(226 43 48 / 0.11), transparent 70%),
+      radial-gradient(40% 38% at 62% 78%, rgb(90 163 157 / 0.09), transparent 68%);
+    filter: blur(70px);
+    animation: auraFloatA 22s ease-in-out infinite alternate;
+  }
+
+  .site-aura__layer--b {
+    background:
+      radial-gradient(42% 38% at 78% 58%, rgb(39 67 210 / 0.12), transparent 68%),
+      radial-gradient(36% 34% at 24% 72%, rgb(181 68 97 / 0.1), transparent 68%);
+    filter: blur(85px);
+    animation: auraFloatB 28s ease-in-out infinite alternate;
+  }
+
+  @keyframes auraFloatA {
+    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+    50% { transform: translate3d(2%, 2%, 0) scale(1.06); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(0.98); }
+  }
+
+  @keyframes auraFloatB {
+    0% { transform: translate3d(2%, 1%, 0) scale(1.04); }
+    50% { transform: translate3d(-2%, -2%, 0) scale(0.97); }
+    100% { transform: translate3d(1%, -1%, 0) scale(1.05); }
+  }
+
+  @media print {
+    .site-aura {
+      display: none;
+    }
+  }
+
+  /* ── 头像与悬停旋转渐变光环 ── */
+  .avatar-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    padding: 2.5px;
+    flex-shrink: 0;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .avatar-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.5px solid var(--line);
+    transition: opacity 220ms ease;
+  }
+
+  .avatar-halo {
+    position: absolute;
+    inset: -1px;
+    border-radius: 9999px;
+    background: conic-gradient(
+      from 0deg,
+      var(--idol-nao),
+      var(--idol-haruka),
+      var(--idol-chihaya),
+      var(--idol-reika),
+      var(--idol-nao)
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+    animation: spinHalo 3s linear infinite;
+  }
+
+  .avatar-ring:hover,
+  .group:hover > .avatar-ring {
+    transform: scale(1.05);
+  }
+
+  .avatar-ring:hover .avatar-halo,
+  .group:hover > .avatar-ring .avatar-halo {
+    opacity: 1;
+  }
+
+  .avatar-img {
+    position: relative;
+    z-index: 1;
+    border-radius: 9999px;
+    object-fit: cover;
+    display: block;
+    background: var(--surface);
+    border: 2px solid var(--bg);
+  }
+
+  @keyframes spinHalo {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── 分节标题：1px 底线 + 100px×2px 渐变展开线 ── */
+  .sec-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sec-heading::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 0;
+    background: var(--sig-grad);
+    animation: expandLine 600ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  }
+
+  @keyframes expandLine {
+    to { width: 100px; }
+  }
+
+  .sec-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin: 0;
+  }
+
+  /* ── 光标聚光灯卡片 ── */
+  [data-spotlight] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-spotlight]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      380px circle at var(--mx, -999px) var(--my, -999px),
+      var(--spotlight),
+      transparent 65%
+    );
+    transition: opacity 240ms ease;
+    z-index: 1;
+  }
+
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+
+  [data-spotlight] > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── 磁吸滑动背板（C 版动效核心，供侧栏导航、首页列表、归档与分类共用）── */
+  [data-magnet-list] {
+    position: relative;
+  }
+
+  .magnet-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 8px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--line-hover);
+    box-shadow: var(--elev-sm);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+  }
+
+  .magnet-backdrop::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--sig-grad);
+  }
+
+  .kinetic-box {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.5rem;
+    box-shadow: var(--elev-sm);
+  }
+
+  .kinetic-row {
+    position: relative;
+    z-index: 1;
+    border-radius: 8px;
+  }
+
+  .kinetic-row + .kinetic-row {
+    border-top: 1px solid var(--line);
+  }
+
+  .kinetic-row.is-hovered,
+  .kinetic-row.is-hovered + .kinetic-row {
+    border-top-color: transparent;
+  }
+
+  /* ── 扫光按钮与置顶卡片扫光 ── */
+  .cta-shimmer,
+  .card-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-shimmer::before,
+  .card-shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 85%;
+    height: 100%;
+    pointer-events: none;
+    transition: left 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+  }
+
+  .cta-shimmer::before {
+    background: linear-gradient(
+      110deg,
+      transparent 15%,
+      rgb(255 255 255 / 0.24) 50%,
+      transparent 85%
+    );
+    background: linear-gradient(
+      110deg,
+      transparent 15%,
+      light-dark(rgb(255 255 255 / 0.28), rgb(120 139 197 / 0.22)) 50%,
+      transparent 85%
+    );
+  }
+
+  .card-shimmer::after {
+    background: linear-gradient(
+      110deg,
+      transparent 15%,
+      rgb(120 139 197 / 0.14) 50%,
+      transparent 85%
+    );
+    background: linear-gradient(
+      110deg,
+      transparent 15%,
+      light-dark(rgb(120 139 197 / 0.14), rgb(255 255 255 / 0.16)) 50%,
+      transparent 85%
+    );
+  }
+
+  .cta-shimmer:hover::before,
+  .card-shimmer:hover::after {
+    left: 140%;
+  }
+
+  /* ── SVG 描边动画徽标 ── */
+  .svg-draw-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+
+  .svg-draw-svg {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .svg-draw-rect {
+    fill: none;
+    stroke: url(#serina-sig-grad);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .svg-draw-group:hover .svg-draw-rect,
+  .svg-draw-trigger:hover .svg-draw-rect,
+  .svg-draw-trigger.is-copied .svg-draw-rect {
+    stroke-dashoffset: 0;
+  }
+
+  /* ── 弹簧滑动分类筛选条 ── */
+  .seg-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    max-width: 100%;
+  }
+
+  .seg-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--line-hover);
+    box-shadow: var(--elev-sm);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease;
+    z-index: 0;
+  }
+
+  .seg-btn {
+    position: relative;
+    z-index: 1;
+    padding: 5px 11px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 6px;
+    color: var(--sub);
+    white-space: nowrap;
+    transition: color 200ms ease;
+  }
+
+  .seg-btn:hover,
+  .seg-btn.is-active {
+    color: var(--ink);
+  }
+
+  /* ── LIVE 脉冲圆点 & 全局 Toast ── */
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--idol-reika);
+    box-shadow: 0 0 0 0 rgb(90 163 157 / 0.55);
+    animation: livePulse 2.2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes livePulse {
+    0% { box-shadow: 0 0 0 0 rgb(90 163 157 / 0.55); }
+    70% { box-shadow: 0 0 0 6px rgb(90 163 157 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(90 163 157 / 0); }
+  }
+
+  .shuoshuo-slide {
+    animation: shuoshuoSlide 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes shuoshuoSlide {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .site-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%) translateY(1rem);
+    z-index: 70;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: var(--elev-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 200ms ease,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-toast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
   .page-loading {
     position: fixed;
     inset: 0;
@@ -796,17 +1282,16 @@
     position: fixed;
     inset: 0 0 auto;
     z-index: var(--z-nav);
-    height: 3px;
+    height: 2px;
     transform: scaleX(0);
     transform-origin: left;
-    background: var(--wash-clay-deep);
+    background: var(--sig-grad);
     pointer-events: none;
   }
 
   .back-to-top {
     position: fixed;
-    /* 对齐 <Container width="wide"> 的右边缘：宽度只认 --container-wide，别再写第二份 72rem */
-    right: max(1rem, calc((100vw - var(--container-wide)) / 2));
+    right: 1.25rem;
     bottom: 1.25rem;
     z-index: var(--z-sticky-head);
     display: grid;
@@ -814,17 +1299,19 @@
     height: 2.5rem;
     place-items: center;
     border: 1px solid var(--line);
-    border-radius: 9999px;
+    border-radius: 8px;
     background: var(--surface);
     color: var(--body);
+    box-shadow: var(--elev-sm);
     opacity: 0;
     pointer-events: none;
     transform: translateY(0.5rem);
-    transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease;
+    transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   }
   .back-to-top:hover {
-    background: var(--surface-2);
-    color: var(--wash-clay-deep);
+    background: var(--surface-elevated);
+    border-color: var(--line-hover);
+    color: var(--ink);
   }
   .back-to-top.is-visible {
     opacity: 1;
@@ -832,7 +1319,7 @@
     transform: translateY(0);
   }
 
-  /* 有机 blob 形状：首页头像 + 404 等处共用 */
+  /* 有机 blob 形状：保留兼容类名 */
   .blob {
     border-radius: 58% 42% 55% 45% / 52% 55% 45% 48%;
   }
@@ -863,7 +1350,7 @@
 
   /* 文章正文内的折叠面板（imas-hires / imas-cd 大量使用） */
   .prose details {
-    @apply my-4 overflow-hidden rounded-2xl border bg-surface transition-colors;
+    @apply my-4 overflow-hidden rounded-[10px] border bg-surface transition-colors;
     border-color: var(--line);
   }
   .prose details summary {
@@ -999,14 +1486,14 @@
     margin-top: 0.5rem;
     border: 2px solid var(--bg);
     border-radius: 9999px;
-    background: var(--wash-mist-deep);
+    background: var(--idol-nao);
     box-shadow: 0 0 0 1px var(--line);
   }
   .shuoshuo-node-day {
     width: 0.75rem;
     height: 0.75rem;
     margin-top: 0.4rem;
-    background: var(--wash-clay-deep);
+    background: var(--idol-haruka);
   }
   .shuoshuo-card {
     grid-column: 3;
@@ -1035,7 +1522,7 @@
     @apply m-0 text-sm font-medium tracking-[0.12em] text-wash-mist-deep;
   }
   .shuoshuo-tag {
-    @apply inline-flex min-h-9 items-center rounded-full bg-chip px-3 text-xs text-chip-fg transition-colors hover:bg-chip-hover hover:text-chip-fg-hover;
+    @apply inline-flex min-h-9 items-center rounded-md border border-line bg-surface px-3 text-xs text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink;
     touch-action: manipulation;
   }
   .shuoshuo-images {
@@ -1061,10 +1548,10 @@
   }
   .shuoshuo-pagination-link,
   .shuoshuo-pagination-current {
-    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 tabular-nums transition-colors;
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg px-3.5 tabular-nums transition-colors;
   }
   .shuoshuo-pagination-link {
-    @apply border border-line text-body hover:border-wash-pink-deep hover:text-wash-pink-deep;
+    @apply border border-line text-body hover:border-line-hover hover:bg-surface hover:text-ink;
     touch-action: manipulation;
   }
   .shuoshuo-pagination-link.is-disabled {
@@ -1153,11 +1640,11 @@
     inset: auto 0 0 0;
     height: 6rem;
     background: linear-gradient(to bottom, transparent, var(--code-bg));
-    border-radius: 0 0 1rem 1rem;
+    border-radius: 0 0 10px 10px;
     pointer-events: none;
   }
   .code-fold-btn {
-    @apply mx-auto mt-2.5 block rounded-full bg-chip px-4 py-1.5 text-xs text-chip-fg transition-colors hover:bg-chip-hover hover:text-chip-fg-hover;
+    @apply mx-auto mt-2.5 block rounded-md border border-line bg-surface px-4 py-1.5 text-xs text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink;
   }
 
   /* 代码块复制按钮（CodeBlock.astro 注入）：GitHub 式右上角图标，常显但低对比不抢戏 */
@@ -1263,15 +1750,13 @@
     text-wrap: pretty;
   }
 
-  /* 标题层级（C 方向）：h1 / h2 用明朝体，h3 / h4 保持无衬线。
-     h2 26.35px、h3 20.06px、h4 18.02px（17px 基准）。上间距远大于下间距，
-     标题属于下一节而不是上一段。字重由文末字重阶统一给（h2 700 / h3-h4 600）。 */
+  /* 标题层级：现代无衬线重字重，紧字距，与正文 17px / 1.85 保持清晰对比 */
   .prose h2 {
-    font-family: var(--font-serif);
-    font-size: 1.55em;
-    line-height: 1.45;
-    letter-spacing: 0.035em;
-    margin: 2.4em 0 0.9em;
+    font-family: var(--font-sans);
+    font-size: 1.5em;
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    margin: 2.3em 0 0.85em;
   }
   .prose h3 {
     font-size: 1.18em;
@@ -1416,10 +1901,10 @@
   /* 字重阶：大标题 700 / 文章 h2 700 / 小标题 600 / 强调 600 / 行内 code 400 / 引用不正体。
      值与此前 !important 版本一致，只是换用特异性（(0,1,1) > typography 的 (0,1,0)） */
   .prose h1 {
-    font-weight: 700;
+    font-weight: 800;
   }
   .prose h2 {
-    font-weight: 700;
+    font-weight: 800;
   }
   .prose :is(h3, h4, h5, h6) {
     font-weight: 600;

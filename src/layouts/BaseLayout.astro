@@ -1,12 +1,11 @@
 ---
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import '../styles/motion.css';
 import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 import Lightbox from '../components/Lightbox.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 
@@ -16,10 +15,12 @@ interface Props {
   keywords?: string[];
   ogType?: 'website' | 'article';
   pathname?: string;
-  /** 覆盖 <main> 的布局类。默认只留纵向留白 —— 页面级宽度一律交给 <Container>（P1-4） */
+  /** 覆盖 <main> 的布局类。默认只留纵向留白 —— 页面级宽度一律交给 <Container> */
   mainClass?: string;
   readingProgress?: boolean;
-  /** 首页 hero 专用的标题明朝体（item 2101）。只有首页消费 --font-hero，默认不加载 */
+  /** 仅首页使用左侧工作台 Dock 替代桌面端顶栏，保留移动端 Header */
+  hideDesktopHeader?: boolean;
+  /** 兼容保留字段，全站已统一使用现代无衬线字体栈 */
   heroFont?: boolean;
 }
 
@@ -31,18 +32,8 @@ const {
   pathname,
   mainClass = 'py-8 sm:py-10',
   readingProgress = false,
-  heroFont = false,
+  hideDesktopHeader = false,
 } = Astro.props;
-
-// 构建期由 scripts/build-hero-font.mjs 生成，只含标题与竖排标记用到的字形。
-// 生成失败（离线 / 分片改版）时该文件不存在，下面回退到 CDN 的完整 CSS —— 旧行为
-// 是 202KB CSS + 最多 325KB 分片，慢但正确，不会退化成系统衬线。
-const heroFontBuilt = existsSync(path.join(process.cwd(), 'public', 'fonts', 'hero-mincho.css'));
-// 构建期由 scripts/build-heading-font.mjs 生成，只含文章 h1 / h2 用到的字形。
-// 生成失败时该文件不存在，--font-serif 回退系统衬线（Noto Serif CJK / Songti SC / SimSun）。
-const headingFontBuilt = existsSync(
-  path.join(process.cwd(), 'public', 'fonts', 'heading-serif.css'),
-);
 ---
 
 <!doctype html>
@@ -50,8 +41,6 @@ const headingFontBuilt = existsSync(
   <head>
     <script is:inline>
       (function () {
-        // smooth 会让换页回顶变成动画，动画期间视口停在内容之外（页面下方出现大量空白）。
-        // 守卫挂 Document：换页会清空 <html> 的属性（swapRootAttributes），dataset 撑不过导航。
         if (document.__scrollBehaviorBound) return;
         document.__scrollBehaviorBound = true;
         document.addEventListener('astro:before-swap', function () {
@@ -68,30 +57,8 @@ const headingFontBuilt = existsSync(
 
       initTheme();
     </script>
-    <!-- 字体：
-         正文用系统栈（global.css 的 --font-sans），不再请求 ZeoSeven 的四档正文 CSS
-         （此前是 1 个 preconnect + 4 个 result.css）。
-         首页 hero 与所有页面级 h1 共用朝华标题明朝体（item 2101）。它的 result.css 是 202KB /
-         385 条 @font-face；改为构建期扫描 hero 文案 + 页面标题字符，只子集化用到的字形
-         （scripts/build-hero-font.mjs → public/fonts/hero-mincho.css），字体家族名不变。
-         所有页面共享这份 CSS，woff2 由 unicode-range 按需下载；生成失败时仅首页回退 CDN。 -->
-    {
-      heroFontBuilt ? (
-        // 子集已覆盖 hero 与所有页面级 h1 的字符；所有页面共享这一份 CSS，
-        // woff2 由 unicode-range 按需下载。
-        <link rel="stylesheet" href="/fonts/hero-mincho.css" />
-      ) : (
-        heroFont && (
-          <link rel="stylesheet" href="https://fontsapi.zeoseven.com/2101/main/result.css" />
-        )
-      )
-    }
-    <!-- 文章标题的思源宋体子集：只在构建期生成成功时加载；字体 face 带 unicode-range，
-         页面没有对应标题时浏览器不会请求 woff2。 -->
-    {headingFontBuilt && <link rel="stylesheet" href="/fonts/heading-serif.css" />}
     <ClientRouter />
     <noscript>
-      <!-- 播放器要 JS 才响：没有 JS 时只留原平台链接，不摆按不动的控件 -->
       <style>
         [data-music-player] .music-transport {
           display: none;
@@ -100,6 +67,22 @@ const headingFontBuilt = existsSync(
     </noscript>
   </head>
   <body class="flex min-h-screen flex-col">
+    <!-- 公共 SVG 渐变定义：供置顶徽标 / 互动框描边动画复用 -->
+    <svg width="0" height="0" class="pointer-events-none absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="serina-sig-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#788bc5" />
+          <stop offset="100%" stop-color="#e22b30" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- 全站背景环境光晕层 -->
+    <div class="site-aura" aria-hidden="true">
+      <div class="site-aura__layer site-aura__layer--a"></div>
+      <div class="site-aura__layer site-aura__layer--b"></div>
+    </div>
+
     <div class="page-loading" data-page-loading>
       <div class="page-loading__content" role="status" aria-live="polite">
         <span class="page-loading__person" aria-hidden="true">
@@ -122,18 +105,22 @@ const headingFontBuilt = existsSync(
         <span class="page-loading__label">Now Loading...</span>
       </div>
     </div>
+
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-skip focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:text-base focus:text-ink"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-skip focus:rounded-lg focus:border focus:border-line focus:bg-surface focus:px-4 focus:py-2 focus:text-base focus:text-ink"
     >
       跳到正文
     </a>
-    <Header />
+
+    <Header class={hideDesktopHeader ? 'lg:hidden' : undefined} />
     <main id="main" tabindex="-1" data-pagefind-body class:list={['mx-auto w-full flex-1', mainClass]}>
       <slot />
     </main>
     <Footer />
     <Lightbox />
+    <CommandPalette />
+    <div id="site-toast" class="site-toast" role="status" aria-live="polite"></div>
     {readingProgress && <ReadingProgress />}
     <script>
       import '../scripts/motion';

@@ -84,10 +84,10 @@ const collapseAttr = collapsible ? '' : undefined;
     margin: 0 0 0.7rem;
     padding-left: 0.75rem;
     color: var(--sub);
-    /* 取 note 档（13px）而不是 0.75rem：12px 低于最小档的可读下限 */
-    font-size: var(--text-note);
-    font-weight: 500;
-    letter-spacing: 0.18em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   /* ── 侧栏形态 ──
@@ -104,6 +104,11 @@ const collapseAttr = collapsible ? '' : undefined;
     width: var(--toc-sidebar-width);
     flex-direction: column;
     max-height: calc(100vh - 7rem);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 1rem;
+    box-shadow: var(--elev-sm);
   }
 
   .toc[data-toc-form='sidebar'] .toc-panel {
@@ -125,18 +130,17 @@ const collapseAttr = collapsible ? '' : undefined;
     display: flex;
     gap: 0.5rem;
     align-items: center;
-    /* 右侧必须给「返回顶部」让位：5.5rem = 左外距 1rem + 右外距 1rem + 按钮 2.5rem + 间距 1rem。
-       用 100vw - 2rem 时，长章节名会把胶囊撑到视口右缘，正好盖住 bottom 固定的返回顶部按钮
-       （两者 z-index 同为 --z-sticky-head，胶囊在 DOM 中靠后，点不到按钮）。 */
+    /* 右侧必须给「返回顶部」让位：5.5rem = 左外距 1rem + 右外距 1rem + 按钮 2.5rem + 间距 1rem。 */
     max-width: min(21rem, calc(100vw - 5.5rem));
     min-height: 2.75rem;
     padding: 0.5rem 0.9rem;
     border: 1px solid var(--line);
-    border-radius: 9999px;
-    background: var(--surface);
+    border-radius: 8px;
+    background: var(--surface-elevated);
     color: var(--body);
     font-size: 0.875rem;
     line-height: 1.2;
+    box-shadow: var(--elev-md);
     cursor: pointer;
     list-style: none;
   }
@@ -154,7 +158,7 @@ const collapseAttr = collapsible ? '' : undefined;
     transition: transform 200ms ease;
   }
 
-  /* 当前节名会随滚动变长变短，截断而不是把 pill 撑破 */
+  /* 当前节名会随滚动变长变短，截断而不是把触发器撑破 */
   .toc-current {
     min-width: 0;
     overflow: hidden;
@@ -166,7 +170,7 @@ const collapseAttr = collapsible ? '' : undefined;
     transform: rotate(180deg);
   }
 
-  /* 卡片向上展开：pill 钉在底部不动，面板从它上面长出来 */
+  /* 卡片向上展开：触发器钉在底部不动，面板从它上面长出来 */
   .toc[data-toc-form='card'] .toc-panel {
     position: absolute;
     bottom: calc(100% + 0.5rem);
@@ -178,8 +182,9 @@ const collapseAttr = collapsible ? '' : undefined;
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--line);
-    border-radius: 1rem;
-    background: var(--surface);
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    box-shadow: var(--elev-lg);
   }
 
   .toc[data-toc-form='card'] .toc-details[open] ~ .toc-panel {
@@ -202,7 +207,7 @@ const collapseAttr = collapsible ? '' : undefined;
     /* 压在竖线上：absolute 的 left 从 padding box 起算，往左挪一个线宽就盖住边框 */
     margin-left: calc(var(--toc-line) * -1);
     border-radius: var(--toc-line);
-    background: var(--wash-pink-deep);
+    background: var(--sig-grad);
     /* translateY + scaleY 合成到 GPU：既不重排，过渡也不掉帧 */
     transform: translateY(var(--toc-indicator-top, 0)) scaleY(var(--toc-indicator-scale, 0));
     transform-origin: top center;

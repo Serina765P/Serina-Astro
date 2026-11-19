@@ -3,8 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/primitives/Container.astro';
 import PageHeader from '../../components/primitives/PageHeader.astro';
-import { categorySlug } from '../../site.config';
-import { SITE } from '../../site.config';
+import { SITE, categoryColor, categorySlug } from '../../site.config';
 
 const posts = await getCollection('posts');
 
@@ -21,18 +20,28 @@ const sorted = [...categories.values()].sort((a, b) => b.count - a.count);
 
 <BaseLayout title={`分类 · ${SITE.title}`} description="文章分类" pathname="/categories/">
   <Container width="standard">
-    <PageHeader title="分类" />
+    <PageHeader title="分类" subtitle={`共 ${sorted.length} 个分类`} />
 
     {
       sorted.length === 0 ? (
         <p class="empty-state mt-6">暂无分类。</p>
       ) : (
-        <ul class="category-list" aria-label="全部分类" data-motion>
+        <ul class="kinetic-box" aria-label="全部分类" data-motion data-magnet-list>
           {sorted.map(({ name, count }) => (
-            <li data-motion-item>
-              <a href={`/categories/${categorySlug(name)}/`} class="category-row">
-                <span class="category-name">{name}</span>
-                <span class="category-count">{count} 篇</span>
+            <li class="kinetic-row" data-motion-item data-magnet-item>
+              <a
+                href={`/categories/${categorySlug(name)}/`}
+                class="group relative z-10 flex min-h-14 items-center gap-3.5 px-4 py-3.5"
+              >
+                <span
+                  class="size-2 shrink-0 rounded-full"
+                  style={`background:${categoryColor(name)}`}
+                  aria-hidden="true"
+                />
+                <span class="text-lead font-semibold tracking-tight text-ink transition-colors group-hover:text-brand-strong">
+                  {name}
+                </span>
+                <span class="ml-auto font-mono text-note text-sub tabular-nums">{count} 篇</span>
               </a>
             </li>
           ))}
@@ -41,41 +50,3 @@ const sorted = [...categories.values()].sort((a, b) => b.count - a.count);
     }
   </Container>
 </BaseLayout>
-
-<style>
-  /* 分类页（D3）：六个分类不值得两列卡片 —— 卡片网格会把 6 行内容摊成 3 行空白。
-     单列索引行：名字在左、篇数在右，行间不加分隔线，只用留白与 hover 底色。 */
-  .category-list {
-    display: grid;
-    gap: 0.25rem;
-    margin-inline: -0.75rem;
-  }
-
-  .category-row {
-    display: flex;
-    min-height: 3.25rem;
-    align-items: center;
-    gap: 0.875rem;
-    border-radius: 0;
-    padding: 0.875rem 0.75rem;
-    transition: background-color 180ms ease;
-  }
-
-  .category-row:hover,
-  .category-row:focus-visible {
-    background: var(--brand-wash);
-  }
-
-  .category-name {
-    color: var(--ink);
-    font-size: var(--text-lead);
-    line-height: 1.4;
-  }
-
-  .category-count {
-    margin-left: auto;
-    color: var(--sub);
-    font-size: var(--text-note);
-    font-variant-numeric: tabular-nums;
-  }
-</style>

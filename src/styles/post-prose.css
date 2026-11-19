@@ -7,7 +7,7 @@
 .callout {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
-  border-radius: 1rem;
+  border-radius: 10px;
   border-left-width: 3px;
   border-left-style: solid;
   border-left-color: var(--wash-sand-deep, #7d6238);
