@@ -5,7 +5,8 @@
     "技术分享": "tech",
     "学习笔记": "notes",
     "小游戏": "games",
-    "考据分析": "analysis"
+    "考据分析": "analysis",
+    "访谈翻译": "interviews"
   },
   "tagSlugs": {
     "站务": "site",
@@ -30,7 +31,11 @@
     "MLTD": "mltd",
     "考据": "research",
     "数据分析": "data-analysis",
-    "漫画": "manga"
+    "漫画": "manga",
+    "One For All": "one-for-all",
+    "横山奈绪": "yokoyama-nao",
+    "渡部优衣": "watanabe-yui",
+    "声优访谈": "seiyuu-interview"
   },
   "categoryColors": {
     "公告": "var(--wash-sand)",
@@ -38,6 +43,7 @@
     "技术分享": "var(--wash-mist)",
     "学习笔记": "var(--wash-sage)",
     "小游戏": "var(--wash-rose)",
-    "考据分析": "var(--wash-pink)"
+    "考据分析": "var(--wash-pink)",
+    "访谈翻译": "var(--wash-mist)"
   }
 }

@@ -65,3 +65,38 @@ img.custom-sticker {
   vertical-align: middle;
   cursor: default;
 }
+
+.translator-note {
+  font-size: 0.85em;
+  color: var(--sub, #595e66);
+  font-weight: 400;
+}
+
+.caption-media {
+  margin-bottom: 0.55em;
+}
+
+.caption-media > img {
+  margin-bottom: 0;
+}
+
+.img-caption {
+  margin-top: 0;
+  margin-bottom: 2em;
+  text-align: center;
+  font-size: 0.88em;
+  line-height: 1.6;
+  color: var(--sub, #595e66);
+}
+
+.interview-q {
+  margin-top: 1.9em;
+  margin-bottom: 0.65em;
+  padding-left: 0.9em;
+  border-left: 2px solid var(--wash-pink-deep, #3b55a4);
+  color: var(--ink, #1a1a1a);
+}
+
+:is(h2, h3, h4) + .interview-q {
+  margin-top: 0;
+}

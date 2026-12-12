@@ -1,16 +1,12 @@
 import type { HastNode, HastPluginDefinition, HastVisitorContext } from 'satteri';
 import { splitEmojiText } from './emoji';
+import { isInsideCode } from './hast-helpers';
 
 /** Expand shortcodes in rendered text while preserving code, links, and HTML attributes. */
 const emojiShortcodes: HastPluginDefinition = {
   name: 'serina-custom-emoji',
   text(node, context: HastVisitorContext) {
-    let parent: HastNode | undefined = context.parent(node);
-    while (parent) {
-      if (parent.type === 'element' && (parent.tagName === 'code' || parent.tagName === 'pre'))
-        return;
-      parent = context.parent(parent);
-    }
+    if (isInsideCode(node, context)) return;
 
     const segments = splitEmojiText(node.value ?? '');
     if (!segments.some((segment) => segment.type === 'shortcode')) return;

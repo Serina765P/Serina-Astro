@@ -35,6 +35,8 @@ body {
    管理后台是独立 Tailwind 入口，不加载站点全局样式，因此这里单独声明一份。 */
 :root {
   --surface: #ffffff;
+  --ink: #1a1a1a;
+  --sub: #595e66;
   --wash-pink: #c98b79;
   --wash-pink-deep: #875044;
   --wash-mist: #91a9b7;
@@ -51,6 +53,8 @@ body {
 
 :root.dark {
   --surface: #1e2327;
+  --ink: #e5e5e5;
+  --sub: #9a9a9a;
   --wash-pink: #7b5049;
   --wash-pink-deep: #e0aa98;
   --wash-mist: #506874;
