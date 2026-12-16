@@ -54,6 +54,10 @@ Single-context: `GLOSSARY.md` at the repo root plus `docs/adr/`. See
   current task.
 - Commit once `/code-review` on the diff is clean and the checks in this file
   pass; push and deployment stay within the user's current request.
+- **强制提交规范**：每次 `git commit` 必须读取并严格遵守
+  `.agents/skills/conventional-commit/SKILL.md`（Conventional Commits v1.0.0：
+  `type(scope): imperative description`，如 `feat(ui): ...`、`fix(layout): ...`、
+  `docs: ...`，使用祈使句且不加末尾句号）。
 - 本仓库 `.git/config` 固定 `Arisa765 <arisa765@163.com>`，Agent 与手动操作共用
   这一身份；提交信息不需要 `Co-authored-by` 尾注。
 - Use one editor per file. Work on separate files may proceed in parallel.
@@ -83,6 +87,10 @@ Single-context: `GLOSSARY.md` at the repo root plus `docs/adr/`. See
 - Choose verification appropriate to the change. For screenshots and local
   previews, follow the current scripts' browser and preview requirements.
   Report what was verified and what the user still needs to test.
+- 远程或手机端预览验收见 `README.md`「远程与手机端预览」；验收结束后务必关闭
+  `npx astro preview stop` 与临时隧道进程，不留后台端口。
+- 涉及前端交互、触屏适配、移动端排版与弹窗抽屉时，必须遵守
+  `.agents/skills/ux-mobile-constraints/SKILL.md`。
 
 ## URLs and layout
 

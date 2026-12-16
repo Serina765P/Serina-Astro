@@ -12,6 +12,38 @@ npm run build     # 构建 + pagefind 搜索索引 → dist/
 npm run preview   # 预览构建产物
 ```
 
+### 远程与手机端预览
+
+默认 `astro dev` / `astro preview` 仅监听本机回环地址。如需在远程开发时用手机浏览器验收完整静态产物（含 Pagefind 搜索与正式 CSS）：
+
+1. 构建并绑定全部网卡启动预览（[astro.config.mjs](astro.config.mjs) 已为 `vite.server` 与 `vite.preview` 放行 `allowedHosts: true`，支持反向代理/中转域名访问）：
+
+```bash
+npm run build
+npm run preview -- --host 0.0.0.0 --port 4321
+```
+
+2. 通过端口转发或临时 HTTPS 隧道暴露本地 `4321` 端口：
+   - **Pinggy（亚太节点，推荐，无并发限速）**：
+
+     ```bash
+     ssh -T -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R0:127.0.0.1:4321 qr+ap@a.pinggy.io
+     ```
+
+   - **Cloudflare Quick Tunnel**（若节点 DNS 正常可用）：
+
+     ```bash
+     cloudflared tunnel --url http://127.0.0.1:4321 --no-autoupdate
+     ```
+
+   - **注意**：`localhost.run` 免费节点会对并发 CSS/JS 请求施加密集限速，不建议用于多资源静态站验收。
+
+3. 验收结束后及时停止预览服务器与隧道进程：
+
+```bash
+npx astro preview stop
+```
+
 ### 管理后台
 
 `npm run admin` 在 `127.0.0.1:4320` 拉起 Vite + Vue 3 + Nuxt UI v4 单页界面（`admin/`）与
