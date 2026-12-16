@@ -50,9 +50,15 @@
     transform: scale(1);
   }
 
-  .album-grid .album-item img.album-loaded:hover {
-    transform: scale(1.06);
-    box-shadow: var(--shadow-media-hover);
+  @media (hover: hover) {
+    .album-grid .album-item img.album-loaded:hover {
+      transform: scale(1.06);
+      box-shadow: var(--shadow-media-hover);
+    }
+  }
+
+  .album-grid .album-item img.album-loaded:active {
+    transform: scale(0.97);
   }
 
   .album-item span {

@@ -4,6 +4,7 @@ import { Icon } from 'astro-icon/components';
 import { HERO, NAV, SITE } from '../site.config';
 import Container from './primitives/Container.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import MobileMenuDrawer from './ui/MobileMenuDrawer.vue';
 
 interface Props {
   class?: string;
@@ -15,7 +16,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 ---
 
 <header class:list={['sticky top-0 z-nav border-b border-line bg-nav backdrop-blur-md', className]}>
-  <Container width="standard" class="flex h-16 items-center justify-between gap-4">
+  <Container width="standard" class="flex h-16 items-center justify-between gap-3">
     <a href="/" class="group flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-2">
       <span class="avatar-ring size-9">
         <span class="avatar-halo" aria-hidden="true"></span>
@@ -56,54 +57,13 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
         type="button"
         data-cmdk-open
         aria-label="站内搜索"
-        class="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-note text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink"
+        class="inline-flex size-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface text-note text-sub transition-colors active:scale-95 hover:border-line-hover hover:bg-surface-elevated hover:text-ink sm:w-auto sm:px-3 lg:h-9 lg:px-2.5"
       >
-        <Icon name="material-symbols:search" class="size-4" aria-hidden="true" />
+        <Icon name="material-symbols:search" class="size-5 lg:size-4" aria-hidden="true" />
         <span class="hidden font-mono text-[11px] sm:inline">⌘K</span>
       </button>
-      <ThemeToggle />
-
-      <details class="mobile-menu group lg:hidden" data-mobile-menu>
-        <summary
-          aria-label="菜单"
-          class="grid size-9 cursor-pointer list-none place-items-center rounded-lg border border-line bg-surface text-sub transition-colors hover:border-line-hover hover:bg-surface-elevated hover:text-ink [&::-webkit-details-marker]:hidden"
-        >
-          <Icon name="material-symbols:menu" class="menu-open-icon size-5 group-open:hidden" aria-hidden="true" />
-          <Icon
-            name="material-symbols:close"
-            class="menu-close-icon hidden size-5 group-open:block"
-            aria-hidden="true"
-          />
-        </summary>
-
-        <nav
-          id="mobile-menu"
-          aria-label="移动端导航"
-          class="absolute inset-x-0 top-full border-b border-line bg-surface-elevated px-4 pt-3 pb-4 shadow-md"
-        >
-          <ul class="grid grid-cols-2 gap-1.5">
-            {
-              NAV.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={isActive(item.href) ? 'page' : undefined}
-                    class:list={[
-                      'flex items-center gap-2 rounded-lg px-3 py-2 text-base transition-colors',
-                      isActive(item.href)
-                        ? 'bg-surface-2 font-semibold text-ink'
-                        : 'text-sub hover:bg-surface hover:text-ink',
-                    ]}
-                  >
-                    <Icon name={`material-symbols:${item.icon}`} class="size-4" aria-hidden="true" />
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-      </details>
+      <ThemeToggle class="size-11 lg:size-9" />
+      <MobileMenuDrawer client:load items={NAV} author={SITE.author} initialPath={current} />
     </div>
   </Container>
 </header>
@@ -124,24 +84,3 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     background: var(--sig-grad);
   }
 </style>
-
-<script>
-  if (document.documentElement.dataset.menuBound !== 'true') {
-    document.documentElement.dataset.menuBound = 'true';
-
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement | null;
-      for (const menu of document.querySelectorAll<HTMLDetailsElement>('details[data-mobile-menu]')) {
-        if (menu.open && !target?.closest('details[data-mobile-menu]')) menu.open = false;
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      const menu = document.querySelector<HTMLDetailsElement>('details[data-mobile-menu][open]');
-      if (!menu) return;
-      menu.open = false;
-      menu.querySelector('summary')?.focus();
-    });
-  }
-</script>

@@ -1,103 +1,124 @@
-<dialog id="lightbox" aria-label="图片预览" class="lightbox-dialog" closedby="any">
-  <img alt="图片预览" referrerpolicy="no-referrer" />
-  <button
-    type="button"
-    aria-label="关闭预览"
-    class="fixed top-4 right-4 grid size-10 cursor-pointer place-items-center rounded-full bg-scrim text-xl leading-none text-on-scrim transition-colors hover:bg-scrim-strong"
-  >
-    ×
-  </button>
-</dialog>
-
 <script>
-  // 点击正文/皮肤内的图片放大预览；委托绑定在 document 上，换页后依然生效。
-  //
-  // 关键点（S23）：模块脚本不会因 ClientRouter 换页而重跑，而换页会把 <dialog> 换成新节点 ——
-  // 元素引用必须在每次 astro:page-load 重新查询，否则关闭按钮会绑在已脱离文档的旧节点上、
-  // 换页后预览关不掉。这里用 isConnected 惰性失效 + page-load 预绑定两层保证。
-  let dialog: HTMLDialogElement | null = null;
-  let previewImg: HTMLImageElement | null = null;
-  let lastFocused: HTMLElement | null = null;
+  import PhotoSwipe from 'photoswipe';
+  import 'photoswipe/style.css';
 
-  function restoreFocus() {
-    previewImg?.removeAttribute('src');
-    lastFocused?.focus();
-    lastFocused = null;
+  const IMAGE_SELECTOR = '.prose img:not(.custom-emoji):not(.custom-sticker), .album-grid img, .shuoshuo-images img';
+  const EXCLUDE_SELECTOR = '.custom-emoji, .custom-sticker, a, dialog, .not-prose, milli-pachi-game';
+
+  let activePswp: PhotoSwipe | null = null;
+  let lastTrigger: HTMLElement | null = null;
+
+  function isEligible(img: HTMLImageElement): boolean {
+    if (!img.closest('.prose, .album-grid, .shuoshuo-images')) return false;
+    if (img.closest(EXCLUDE_SELECTOR)) return false;
+    return Boolean(img.currentSrc || img.getAttribute('src'));
   }
 
-  function closeLightbox() {
-    if (!dialog?.open) return;
-    dialog.close();
+  function collectGroup(clicked: HTMLImageElement): HTMLImageElement[] {
+    const scope =
+      clicked.closest('.album-grid, .shuoshuo-images') ?? clicked.closest('.prose') ?? document;
+    return [...scope.querySelectorAll<HTMLImageElement>('img')].filter(isEligible);
   }
 
-  function refreshDialog() {
-    if (dialog?.isConnected) return dialog;
-    dialog = document.querySelector<HTMLDialogElement>('#lightbox');
-    previewImg = dialog?.querySelector('img') ?? null;
-    if (dialog && dialog.dataset.bound !== 'true') {
-      dialog.dataset.bound = 'true';
-      dialog.querySelector('button')?.addEventListener('click', closeLightbox);
-      dialog.addEventListener('close', restoreFocus);
-    }
-    return dialog;
-  }
+  function openPhotoSwipe(clicked: HTMLImageElement): void {
+    if (!isEligible(clicked)) return;
+    activePswp?.close();
 
-  function openLightbox(img: HTMLImageElement) {
-    const el = refreshDialog();
-    if (!el || !previewImg) return;
-    const src = img.getAttribute('src');
-    if (!src) return;
-    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    previewImg.src = src;
-    previewImg.alt = img.alt;
-    if (!el.open) el.showModal();
-  }
+    const group = collectGroup(clicked);
+    const startIndex = Math.max(0, group.indexOf(clicked));
+    lastTrigger = clicked;
 
-  // 给正文/说说/专辑里的内容图补键盘入口（tabindex + button 语义）
-  function enhanceImages() {
-    document
-      .querySelectorAll<HTMLImageElement>(
-        '.prose img:not(.custom-emoji):not(.custom-sticker), .album-grid img, .shuoshuo-images img',
-      )
-      .forEach((img) => {
-        if (img.closest('.custom-emoji, .custom-sticker, a, dialog, .not-prose, milli-pachi-game')) return;
-        if (img.getAttribute('role') === 'button') return;
-        img.setAttribute('role', 'button');
-        img.setAttribute('tabindex', '0');
-        img.setAttribute('aria-label', `放大查看：${img.alt || '图片'}`);
+    const dataSource = group.map((img) => {
+      const rect = img.getBoundingClientRect();
+      const width = img.naturalWidth || Math.round(rect.width) || 1200;
+      const height = img.naturalHeight || Math.round(rect.height) || 900;
+      const src = img.currentSrc || img.getAttribute('src') || '';
+      return {
+        src,
+        msrc: src,
+        width,
+        height,
+        alt: img.alt || '',
+        element: img,
+      };
+    });
+
+    const pswp = new PhotoSwipe({
+      dataSource,
+      index: startIndex,
+      bgOpacity: 0.88,
+      showHideAnimationType: 'zoom',
+      pinchToClose: true,
+      closeOnVerticalDrag: true,
+      paddingFn: () => ({ top: 28, bottom: 56, left: 12, right: 12 }),
+    });
+
+    pswp.on('uiRegister', () => {
+      pswp.ui?.registerElement({
+        name: 'custom-caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        html: '',
+        onInit: (el, instance) => {
+          el.className = 'pswp__custom-caption';
+          const syncCaption = () => {
+            const slide = instance.currSlide;
+            el.textContent = (slide?.data?.alt as string) || '';
+          };
+          instance.on('change', syncCaption);
+          syncCaption();
+        },
       });
+    });
+
+    pswp.on('destroy', () => {
+      if (activePswp === pswp) activePswp = null;
+      lastTrigger?.focus();
+      lastTrigger = null;
+    });
+
+    activePswp = pswp;
+    pswp.init();
   }
 
-  document.addEventListener('astro:page-load', () => {
-    refreshDialog(); // 换页后立刻重绑关闭按钮，不等用户第一次点图
-    enhanceImages();
-  });
+  function enhanceImages(): void {
+    document.querySelectorAll<HTMLImageElement>(IMAGE_SELECTOR).forEach((img) => {
+      if (!isEligible(img)) return;
+      if (img.getAttribute('role') === 'button') return;
+      img.setAttribute('role', 'button');
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('aria-label', `放大查看：${img.alt || '图片'}`);
+    });
+  }
 
-  document.addEventListener('click', (event) => {
-    const el = refreshDialog();
-    if (!el || !previewImg) return;
-    // closedby="any" 仅 Chromium 134+ 支持：点 dialog 空白处关闭作为兜底
-    if (event.target === el) {
-      closeLightbox();
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    const img = target?.closest('img');
-    if (!img || !img.closest('.prose, .album-grid, .shuoshuo-images')) return;
-    if (img.closest('.custom-emoji, .custom-sticker, a, dialog, .not-prose, milli-pachi-game')) return;
-    event.preventDefault();
-    openLightbox(img);
-  });
+  const host = document as Document & { __serinaLightboxBound?: boolean };
+  if (!host.__serinaLightboxBound) {
+    host.__serinaLightboxBound = true;
 
-  // 键盘可达：Enter/Space 触发放大
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const target = event.target;
-    const img = target instanceof HTMLImageElement ? target : null;
-    if (!img || img.getAttribute('role') !== 'button') return;
-    if (!img.closest('.prose, .album-grid, .shuoshuo-images')) return;
-    if (img.closest('.custom-emoji, .custom-sticker, a, dialog, .not-prose, milli-pachi-game')) return;
-    event.preventDefault();
-    openLightbox(img);
-  });
+    document.addEventListener('astro:before-swap', () => {
+      activePswp?.close();
+      activePswp = null;
+    });
+
+    document.addEventListener('astro:page-load', enhanceImages);
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const img = target?.closest('img');
+      if (!img || !isEligible(img)) return;
+      event.preventDefault();
+      openPhotoSwipe(img);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const img = event.target instanceof HTMLImageElement ? event.target : null;
+      if (!img || img.getAttribute('role') !== 'button' || !isEligible(img)) return;
+      event.preventDefault();
+      openPhotoSwipe(img);
+    });
+  }
+
+  enhanceImages();
 </script>

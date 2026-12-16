@@ -314,17 +314,18 @@ function initToc(): (() => void) | null {
     }
   }
 
-  function updateCurrentLabel(root: TocRoot): void {
-    if (!root.current) return;
-    const text = root.el
-      .querySelector<HTMLElement>('.toc-item.is-active .toc-text')
-      ?.textContent?.trim();
-    root.current.textContent = text || DEFAULT_LABEL;
+  function updateCurrentLabel(root: TocRoot): string {
+    const text =
+      root.el.querySelector<HTMLElement>('.toc-item.is-active .toc-text')?.textContent?.trim() ||
+      DEFAULT_LABEL;
+    if (root.current) root.current.textContent = text;
+    return text;
   }
 
   /** 先写类名；几何度量留到下一帧统一做，避免写读交替导致强制同步布局 */
   function render(ids: string[]): void {
     const active = new Set(ids);
+    let currentLabel = DEFAULT_LABEL;
 
     for (const root of roots) {
       for (const item of root.el.querySelectorAll<HTMLElement>('[data-toc-item]')) {
@@ -338,8 +339,12 @@ function initToc(): (() => void) | null {
       // 当前节所在的那条链展开，其余一级节收回去
       for (const slug of ids) expandFor(root, slug);
       collapseInactive(root);
-      updateCurrentLabel(root);
+      currentLabel = updateCurrentLabel(root);
     }
+
+    window.dispatchEvent(
+      new CustomEvent('serina:toc-active', { detail: { ids, label: currentLabel } }),
+    );
 
     window.requestAnimationFrame(() => {
       const jobs = roots.map((root) => ({

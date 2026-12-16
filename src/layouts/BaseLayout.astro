@@ -83,10 +83,10 @@ const {
       <div class="site-aura__layer site-aura__layer--b"></div>
     </div>
 
-    <div class="page-loading" data-page-loading>
+    <div class="page-loading" data-page-loading hidden>
       <div class="page-loading__content" role="status" aria-live="polite">
         <span class="page-loading__person" aria-hidden="true">
-          <svg class="page-loading__fallback" viewBox="0 0 64 96" fill="none">
+          <svg class="page-loading__fallback" width="64" height="96" viewBox="0 0 64 96" fill="none">
             <circle cx="32" cy="12" r="8" fill="currentColor" />
             <path d="m30 25-8 22 14 8m-9-30 17 12 8-8m-22 18-10 24m20-16 12 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" />
           </svg>
@@ -135,7 +135,10 @@ const {
         function setVisible(visible) {
           state.visible = visible;
           var overlay = document.querySelector('[data-page-loading]');
-          if (overlay) overlay.classList.toggle('is-visible', visible);
+          if (overlay) {
+            overlay.hidden = !visible;
+            overlay.classList.toggle('is-visible', visible);
+          }
         }
 
         document.addEventListener('astro:before-preparation', function (event) {
@@ -144,7 +147,7 @@ const {
           setVisible(false);
           state.timer = window.setTimeout(function () {
             if (state.activeSignal && !state.activeSignal.aborted) setVisible(true);
-          }, 140);
+          }, 380);
         });
 
         document.addEventListener('astro:after-swap', function () {

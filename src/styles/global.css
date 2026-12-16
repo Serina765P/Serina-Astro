@@ -627,7 +627,7 @@
 }
 
 @utility card-lift {
-  @apply transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md;
+  @apply transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md active:scale-[0.99];
 }
 
 /* ── 层级（S17）：Tailwind 的 --z-* 不是命名空间，须用 @utility 转成工具类 ──
@@ -856,13 +856,23 @@
     animation: spinHalo 3s linear infinite;
   }
 
-  .avatar-ring:hover,
-  .group:hover > .avatar-ring {
-    transform: scale(1.05);
+  @media (hover: hover) {
+    .avatar-ring:hover,
+    .group:hover > .avatar-ring {
+      transform: scale(1.05);
+    }
+
+    .avatar-ring:hover .avatar-halo,
+    .group:hover > .avatar-ring .avatar-halo {
+      opacity: 1;
+    }
   }
 
-  .avatar-ring:hover .avatar-halo,
-  .group:hover > .avatar-ring .avatar-halo {
+  .avatar-ring.is-halo-pulse {
+    transform: scale(1.04);
+  }
+
+  .avatar-ring.is-halo-pulse .avatar-halo {
     opacity: 1;
   }
 
@@ -933,12 +943,34 @@
       var(--spotlight),
       transparent 65%
     );
-    transition: opacity 240ms ease;
+    transition: opacity 260ms ease;
     z-index: 1;
   }
 
-  [data-spotlight]:hover::before {
+  @media (hover: hover) {
+    [data-spotlight]:hover::before {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none) {
+    [data-spotlight].is-revealed::before {
+      opacity: 0.45;
+      background: radial-gradient(
+        320px circle at var(--mx, 84%) var(--my, 16%),
+        var(--spotlight),
+        transparent 65%
+      );
+    }
+  }
+
+  [data-spotlight].is-touch-spotlight::before {
     opacity: 1;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      var(--spotlight),
+      transparent 65%
+    );
   }
 
   [data-spotlight] > * {
@@ -993,6 +1025,11 @@
     position: relative;
     z-index: 1;
     border-radius: 8px;
+    transition: transform 140ms ease;
+  }
+
+  [data-magnet-item].is-pressed {
+    transform: scale(0.99);
   }
 
   .kinetic-row + .kinetic-row {
@@ -1054,8 +1091,14 @@
     );
   }
 
-  .cta-shimmer:hover::before,
-  .card-shimmer:hover::after {
+  @media (hover: hover) {
+    .cta-shimmer:hover::before,
+    .card-shimmer:hover::after {
+      left: 140%;
+    }
+  }
+
+  .card-shimmer.is-shimmer-played::after {
     left: 140%;
   }
 
@@ -1092,8 +1135,14 @@
     transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .svg-draw-group:hover .svg-draw-rect,
-  .svg-draw-trigger:hover .svg-draw-rect,
+  @media (hover: hover) {
+    .svg-draw-group:hover .svg-draw-rect,
+    .svg-draw-trigger:hover .svg-draw-rect {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .svg-draw-group.is-drawn .svg-draw-rect,
   .svg-draw-trigger.is-copied .svg-draw-rect {
     stroke-dashoffset: 0;
   }
@@ -1101,31 +1150,39 @@
   /* ── 弹簧滑动分类筛选条 ── */
   .seg-filter {
     position: relative;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 2px;
     padding: 4px;
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--surface);
     border: 1px solid var(--line);
     max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  .seg-filter::-webkit-scrollbar {
+    display: none;
   }
 
   .seg-thumb {
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: 6px;
+    border-radius: 7px;
     background: var(--surface-elevated);
     border: 1px solid var(--line-hover);
     box-shadow: var(--elev-sm);
     pointer-events: none;
     opacity: 0;
     transition:
-      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      width 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 320ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 180ms ease;
     z-index: 0;
   }
@@ -1133,16 +1190,27 @@
   .seg-btn {
     position: relative;
     z-index: 1;
-    padding: 5px 11px;
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0 12px;
+    font-size: 0.8125rem;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 7px;
     color: var(--sub);
     white-space: nowrap;
+    scroll-snap-align: center;
+    touch-action: manipulation;
     transition: color 200ms ease;
   }
 
-  .seg-btn:hover,
+  @media (hover: hover) {
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+  }
+
   .seg-btn.is-active {
     color: var(--ink);
   }
@@ -1182,7 +1250,7 @@
   .site-toast {
     position: fixed;
     left: 50%;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%) translateY(1rem);
     z-index: 70;
     padding: 0.55rem 1rem;
@@ -1291,32 +1359,94 @@
 
   .back-to-top {
     position: fixed;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    right: 1rem;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-sticky-head);
     display: grid;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     place-items: center;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
+    border-radius: 10px;
+    background: var(--surface-elevated);
     color: var(--body);
-    box-shadow: var(--elev-sm);
+    box-shadow: var(--elev-md);
+    touch-action: manipulation;
     opacity: 0;
     pointer-events: none;
     transform: translateY(0.5rem);
     transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   }
-  .back-to-top:hover {
-    background: var(--surface-elevated);
-    border-color: var(--line-hover);
-    color: var(--ink);
+  @media (hover: hover) {
+    .back-to-top:hover {
+      background: var(--surface-elevated);
+      border-color: var(--line-hover);
+      color: var(--ink);
+    }
+  }
+  .back-to-top:active {
+    transform: scale(0.94);
   }
   .back-to-top.is-visible {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);
+  }
+
+  /* ── Vaul 抽屉 & PhotoSwipe 图注适配全站主题 token ── */
+  .vaul-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-page-loading);
+    background: rgb(0 0 0 / 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .vaul-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-page-loading);
+    display: flex;
+    flex-direction: column;
+    max-height: 82dvh;
+    border-top: 1px solid var(--line-hover);
+    border-radius: 16px 16px 0 0;
+    background: var(--surface-elevated);
+    color: var(--ink);
+    box-shadow: var(--elev-lg);
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    outline: none;
+  }
+
+  .vaul-handle {
+    margin: 0.625rem auto 0.5rem;
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: var(--line-hover);
+    flex-shrink: 0;
+  }
+
+  .pswp__custom-caption {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    max-width: min(38rem, calc(100vw - 2rem));
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    background: var(--scrim);
+    color: var(--on-scrim);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-align: center;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .pswp__custom-caption:empty {
+    display: none;
   }
 
   /* 有机 blob 形状：保留兼容类名 */
@@ -1772,6 +1902,47 @@
   }
   .prose :is(h2, h3, h4) + * {
     margin-top: 0;
+  }
+
+  /* 移动端（< 48rem）文章正文排版：收紧字号（15px）与留白，提升单屏有效信息密度；
+     桌面端（>= 48rem）逐像素维持 17px / 1.85 / 680px 行宽质感。 */
+  @media (max-width: 47.99rem) {
+    .prose.prose {
+      --prose-size: 0.9375rem;
+      line-height: 1.7;
+      letter-spacing: 0.005em;
+    }
+    .prose > p {
+      margin: 0.85em 0;
+    }
+    .prose h2 {
+      font-size: 1.32em;
+      line-height: 1.35;
+      margin: 1.65em 0 0.65em;
+    }
+    .prose h3 {
+      font-size: 1.12em;
+      line-height: 1.45;
+      margin: 1.35em 0 0.5em;
+    }
+    .prose h4 {
+      margin: 1.2em 0 0.45em;
+    }
+    .prose ul,
+    .prose ol {
+      margin: 0.85em 0;
+      padding-left: 1.25em;
+    }
+    .prose img {
+      margin: 1.35em auto;
+    }
+    .prose.prose blockquote {
+      margin: 1.25em 0;
+      padding-left: 0.95em;
+    }
+    .prose.prose .astro-code {
+      padding: 2.2rem 0.9rem 0.9rem;
+    }
   }
 
   /* 列表与分隔线：与 17px 正文档保持同一节奏 */

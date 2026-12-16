@@ -40,7 +40,7 @@ const cover = getPostCover(post.id, post.data.cover);
   data-spotlight
   class:list={[
     'group relative overflow-hidden',
-    cover ? 'p-0' : 'p-5 sm:p-6',
+    cover ? 'p-0' : 'p-4 sm:p-6',
   ]}
 >
   {
@@ -57,7 +57,7 @@ const cover = getPostCover(post.id, post.data.cover);
       />
     )
   }
-  <div class:list={['relative', cover ? 'p-5 sm:p-6' : '']}>
+  <div class:list={['relative', cover ? 'p-4 sm:p-6' : '']}>
     <div class="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-note text-sub">
       {
         post.data.pinned && (

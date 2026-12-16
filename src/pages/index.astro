@@ -5,7 +5,6 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CategoryChip from '../components/primitives/CategoryChip.astro';
 import Container from '../components/primitives/Container.astro';
-import TagChip from '../components/primitives/TagChip.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import {
   formatShuoshuoTime,
@@ -15,7 +14,7 @@ import {
   stripShuoshuoTags,
 } from '../lib/shuoshuo';
 import { formatDate, readingTime } from '../lib/utils';
-import { HERO, SITE, SITE_META, tagSlug } from '../site.config';
+import { HERO, SITE, SITE_META } from '../site.config';
 
 const allPosts = (await getCollection('posts')).sort(
   (a, b) =>
@@ -48,15 +47,18 @@ const recentShuo = shuoshuoAll.slice(0, 5).map((item) => ({
 const firstShuo = recentShuo[0];
 const tagTotal = new Set(allPosts.flatMap((post) => post.data.tags)).size;
 
-const dockNav = [
+const dockPrimaryNav = [
   { label: '首页', href: '/', count: null as number | null, active: true },
   { label: '归档', href: '/archives/', count: allPosts.length, active: false },
   { label: '说说', href: '/shuoshuo/', count: shuoshuoAll.length, active: false },
   { label: '分类', href: '/categories/', count: categories.length, active: false },
-  { label: '标签', href: '/tags/', count: tagTotal, active: false },
-  { label: '友链', href: '/links/', count: null, active: false },
-  { label: '表情', href: '/emoji/', count: null, active: false },
   { label: '关于', href: '/about/', count: null, active: false },
+];
+
+const dockSecondaryNav = [
+  { label: `标签 (${tagTotal})`, href: '/tags/' },
+  { label: '友链', href: '/links/' },
+  { label: '表情', href: '/emoji/' },
 ];
 ---
 
@@ -65,61 +67,74 @@ const dockNav = [
   description={SITE.description}
   pathname="/"
   hideDesktopHeader
-  mainClass="py-6 sm:py-10"
+  mainClass="py-4 sm:py-6 lg:py-10"
 >
   <Container width="wide">
     <div class="home-split">
-      <!-- 左侧固定工作台 Dock（Split Dock B 版骨架） -->
-      <aside class="home-dock" aria-label="博客侧栏工作台">
+      <!-- 桌面端左侧固定工作台 Dock（移动端由 Header 承担导航，不再重复渲染） -->
+      <aside class="home-dock hidden lg:flex" aria-label="博客侧栏工作台">
         <div class="flex items-center gap-3.5">
-          <span class="avatar-ring size-16">
+          <span class="avatar-ring size-14">
             <span class="avatar-halo" aria-hidden="true"></span>
             <Image
               src={HERO.avatar}
               alt={`${SITE.author} 的头像`}
-              width={128}
-              height={128}
+              width={112}
+              height={112}
               layout="fixed"
               loading="eager"
               fetchpriority="high"
-              class="avatar-img size-[59px]"
+              class="avatar-img size-[51px]"
             />
           </span>
           <div class="min-w-0">
-            <h1 class="truncate text-xl font-extrabold tracking-tight text-ink">{SITE.author}</h1>
+            <h1 class="truncate text-lg font-extrabold tracking-tight text-ink">{SITE.author}</h1>
             <p class="font-mono text-note text-sub">Serina765P</p>
           </div>
         </div>
 
-        <p class="text-sm leading-relaxed text-sub">{SITE_META.description}</p>
+        <p class="text-note leading-relaxed text-sub">{SITE_META.description}</p>
 
-        <nav class="dock-nav" data-magnet-list aria-label="站点导航">
-          {
-            dockNav.map((item) => (
-              <a
-                href={item.href}
-                data-magnet-item
-                aria-current={item.active ? 'page' : undefined}
-                class:list={['dock-nav-item', item.active && 'is-active']}
-              >
-                <span>{item.label}</span>
-                <span class="font-mono text-[11px] text-sub">
-                  {item.count !== null ? item.count : '→'}
-                </span>
-              </a>
-            ))
-          }
+        <nav aria-label="站点导航">
+          <ul class="dock-nav" data-magnet-list>
+            {
+              dockPrimaryNav.map((item) => (
+                <li data-magnet-item>
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
+                    class:list={['dock-nav-item', item.active && 'is-active']}
+                  >
+                    <span>{item.label}</span>
+                    {item.count !== null && (
+                      <span class="font-mono text-[11px] tabular-nums text-sub">{item.count}</span>
+                    )}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-2 text-note text-sub">
+            {
+              dockSecondaryNav.map((item) => (
+                <a href={item.href} class="transition-colors hover:text-ink">
+                  {item.label}
+                </a>
+              ))
+            }
+          </div>
         </nav>
 
         {
           firstShuo && (
             <div
-              class="rounded-[10px] border border-line bg-bg p-3.5"
+              class="rounded-[10px] border border-line bg-bg p-3"
               data-spotlight
               data-shuo-switcher
               data-shuo-items={JSON.stringify(recentShuo)}
             >
-              <div class="mb-2 flex items-center justify-between gap-2">
+              <div class="mb-1.5 flex items-center justify-between gap-2">
                 <a
                   href="/shuoshuo/"
                   class="inline-flex items-center gap-1.5 text-xs font-bold text-sub transition-colors hover:text-ink"
@@ -135,7 +150,7 @@ const dockNav = [
                     type="button"
                     data-shuo-next
                     aria-label="切换下一条说说"
-                    class="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-sub transition-colors hover:border-line-hover hover:text-ink"
+                    class="inline-flex min-h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-[11px] text-sub transition-colors hover:border-line-hover hover:text-ink"
                   >
                     <span>换一条</span>
                     <Icon name="material-symbols:refresh" class="size-3" aria-hidden="true" />
@@ -146,14 +161,14 @@ const dockNav = [
                 <div
                   data-shuo-title
                   hidden={!firstShuo.title}
-                  class="mb-1 truncate text-sm font-bold text-ink"
+                  class="mb-0.5 truncate text-xs font-bold text-ink"
                 >
                   {firstShuo.title}
                 </div>
-                <p data-shuo-text class="line-clamp-3 text-note leading-relaxed text-sub">
+                <p data-shuo-text class="line-clamp-2 text-note leading-relaxed text-sub">
                   {firstShuo.body}
                 </p>
-                <div data-shuo-time class="mt-2 font-mono text-[11px] text-sub">
+                <div data-shuo-time class="mt-1.5 font-mono text-[11px] text-sub">
                   {firstShuo.time}
                 </div>
               </div>
@@ -161,7 +176,7 @@ const dockNav = [
           )
         }
 
-        <div class="flex items-center gap-2 border-t border-line pt-4">
+        <div class="flex items-center gap-2 border-t border-line pt-3.5">
           <button
             type="button"
             data-cmdk-open
@@ -187,52 +202,97 @@ const dockNav = [
         </div>
       </aside>
 
-      <!-- 右侧主内容区：2:1 置顶焦点区 + C 版磁吸动效文章流 -->
+      <!-- 右侧主内容区（桌面与移动端共用统一的清晰两层结构） -->
       <section class="min-w-0" aria-label="博客内容流">
-        <div class="sec-heading mb-5">
-          <h2 class="sec-title">
-            WORKSPACE · 博客内容流 (<span data-feed-count>{allPosts.length}</span>)
-          </h2>
-          <div class="seg-filter" role="tablist" aria-label="按分类筛选文章">
-            <span class="seg-thumb" aria-hidden="true" />
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-cat="all"
-              class="seg-btn is-active"
-            >
-              全部
-            </button>
-            {
-              categories.map((cat) => (
+        <!-- 移动端轻量导语 + 紧凑说说条（首屏即见文章） -->
+        <div class="mb-4 space-y-2.5 lg:hidden">
+          <h1 class="sr-only">{SITE.title} · {SITE.subtitle}</h1>
+          <p class="text-note leading-relaxed text-sub">{SITE_META.description}</p>
+          {
+            firstShuo && (
+              <div
+                class="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 shadow-sm"
+                data-shuo-switcher
+                data-shuo-items={JSON.stringify(recentShuo)}
+              >
+                <a
+                  href="/shuoshuo/"
+                  class="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-ink"
+                >
+                  <span class="live-dot" aria-hidden="true" />
+                  <span>说说</span>
+                </a>
+                <div data-shuo-body class="min-w-0 flex-1 cursor-pointer">
+                  <p data-shuo-text class="truncate text-note text-sub">
+                    {firstShuo.title ? `${firstShuo.title} · ${firstShuo.body}` : firstShuo.body}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected="false"
-                  data-cat={cat}
-                  class="seg-btn"
+                  data-shuo-next
+                  aria-label="切换下一条说说"
+                  class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-bg px-2 font-mono text-[11px] text-sub active:scale-95"
                 >
-                  {cat}
+                  <span data-shuo-counter>01/0{recentShuo.length}</span>
+                  <Icon name="material-symbols:refresh" class="size-3.5" aria-hidden="true" />
                 </button>
-              ))
-            }
-          </div>
+              </div>
+            )
+          }
         </div>
 
-        <!-- 2:1 非对称置顶焦点区 -->
+        <!-- 标题与分类筛选条拆行解耦：避免任何视口折行挤压 -->
+        <div class="sec-heading mb-3">
+          <h2 class="sec-title">
+            最新内容 · 共 <span data-feed-count>{allPosts.length}</span> 篇
+          </h2>
+          <a
+            href="/archives/"
+            class="text-note font-medium text-sub transition-colors hover:text-ink"
+          >
+            全部归档 →
+          </a>
+        </div>
+
+        <div class="seg-filter mb-4" role="tablist" aria-label="按分类筛选文章">
+          <span class="seg-thumb" aria-hidden="true" />
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-cat="all"
+            class="seg-btn is-active"
+          >
+            全部
+          </button>
+          {
+            categories.map((cat) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-cat={cat}
+                class="seg-btn"
+              >
+                {cat}
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- 2:1 非对称置顶焦点区（精简冗余标签，突出主次） -->
         {
           flagship && (
             <div
               data-spotlight-row
-              class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+              class="mb-4 grid grid-cols-1 gap-3.5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
             >
               <article
-                class="spotlight-card card-shimmer svg-draw-group group relative flex flex-col justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md"
+                class="spotlight-card card-shimmer card-lift svg-draw-group group relative flex flex-col justify-between gap-3.5 rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-5"
                 data-spotlight
               >
                 <div>
-                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="svg-draw-badge">
                         <svg class="svg-draw-svg" aria-hidden="true">
@@ -253,7 +313,7 @@ const dockNav = [
                         <CategoryChip name={flagship.data.categories[0]} link={false} />
                       )}
                     </div>
-                    <span class="font-mono text-note text-sub">
+                    <span class="font-mono text-note text-sub tabular-nums">
                       <time datetime={flagship.data.date.toISOString()}>
                         {formatDate(flagship.data.date)}
                       </time>
@@ -261,7 +321,7 @@ const dockNav = [
                     </span>
                   </div>
 
-                  <h3 class="text-xl font-extrabold tracking-tight text-ink">
+                  <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                     <a
                       href={`/posts/${flagship.id}/`}
                       class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
@@ -271,20 +331,13 @@ const dockNav = [
                   </h3>
 
                   {flagship.data.description && (
-                    <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-sub">
+                    <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-sub">
                       {flagship.data.description}
                     </p>
                   )}
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <ul class="relative z-10 flex flex-wrap gap-1.5" aria-label="标签">
-                    {flagship.data.tags.slice(0, 4).map((tag) => (
-                      <li>
-                        <TagChip href={`/tags/${tagSlug(tag)}/`} label={`#${tag}`} />
-                      </li>
-                    ))}
-                  </ul>
+                <div class="flex items-center justify-end">
                   <span class="inline-flex items-center gap-1 text-note font-bold text-ink transition-transform group-hover:translate-x-1">
                     <span>阅读全文</span>
                     <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
@@ -294,11 +347,11 @@ const dockNav = [
 
               {secondary && (
                 <article
-                  class="spotlight-card group relative flex flex-col justify-between gap-4 rounded-xl border border-line bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-line-hover hover:shadow-md"
+                  class="spotlight-card card-lift group relative flex flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-5"
                   data-spotlight
                 >
                   <div>
-                    <div class="mb-3 flex items-center justify-between gap-2">
+                    <div class="mb-2.5 flex items-center justify-between gap-2">
                       {secondary.data.categories[0] && (
                         <CategoryChip name={secondary.data.categories[0]} link={false} />
                       )}
@@ -307,7 +360,7 @@ const dockNav = [
                       </span>
                     </div>
 
-                    <h3 class="text-lg font-extrabold tracking-tight text-ink">
+                    <h3 class="text-base font-extrabold tracking-tight text-ink sm:text-lg">
                       <a
                         href={`/posts/${secondary.id}/`}
                         class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
@@ -317,14 +370,14 @@ const dockNav = [
                     </h3>
 
                     {secondary.data.description && (
-                      <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-sub">
+                      <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sub">
                         {secondary.data.description}
                       </p>
                     )}
                   </div>
 
                   <div class="flex items-center justify-between gap-2 text-note">
-                    <span class="font-mono text-sub">
+                    <span class="font-mono text-sub tabular-nums">
                       <time datetime={secondary.data.date.toISOString()}>
                         {formatDate(secondary.data.date)}
                       </time>
@@ -340,7 +393,7 @@ const dockNav = [
           )
         }
 
-        <!-- C 版磁吸动效文章索引列表 -->
+        <!-- 极简目录式磁吸文章索引流（去标签胶囊，提升全端可读性与扫描效率） -->
         <div class="kinetic-box" data-magnet-list data-home-feed>
           {
             allPosts.map((post) => {
@@ -349,51 +402,50 @@ const dockNav = [
               const minutes = readingTime(post.body ?? '');
               return (
                 <article
-                  class="kinetic-row group relative px-4 py-4 sm:px-5"
+                  class="kinetic-row group relative px-3 py-3 sm:px-4 sm:py-3.5"
                   data-magnet-item
                   data-post-cat={cat}
                   data-in-spotlight={inSpotlight ? 'true' : undefined}
                   hidden={inSpotlight}
                 >
-                  <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
+                  <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <div class="min-w-0 flex-1">
+                      <div class="mb-1 flex items-center justify-between gap-2 sm:hidden">
+                        <div class="flex items-center gap-2">
+                          {cat && <CategoryChip name={cat} link={false} />}
+                          <span class="font-mono text-note text-sub tabular-nums">
+                            <time datetime={post.data.date.toISOString()}>
+                              {formatDate(post.data.date)}
+                            </time>
+                          </span>
+                        </div>
+                        <span class="font-mono text-note text-sub">约 {minutes} 分钟</span>
+                      </div>
+
+                      <h3 class="text-base font-bold leading-snug tracking-tight text-ink">
+                        <a
+                          href={`/posts/${post.id}/`}
+                          class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
+                        >
+                          {post.data.title}
+                        </a>
+                      </h3>
+
+                      {post.data.description && (
+                        <p class="mt-0.5 hidden truncate text-note text-sub sm:block">
+                          {post.data.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div class="hidden shrink-0 items-center gap-3 sm:flex">
                       {cat && <CategoryChip name={cat} link={false} />}
-                      <span class="font-mono text-note text-sub">
+                      <span class="w-24 text-right font-mono text-note text-sub tabular-nums">
                         <time datetime={post.data.date.toISOString()}>
                           {formatDate(post.data.date)}
                         </time>
                       </span>
                     </div>
-                    <span class="font-mono text-note text-sub">约 {minutes} 分钟</span>
-                  </div>
-
-                  <h3 class="text-base font-bold tracking-tight text-ink">
-                    <a
-                      href={`/posts/${post.id}/`}
-                      class="block transition-colors group-hover:text-brand-strong after:absolute after:inset-0 after:z-0"
-                    >
-                      {post.data.title}
-                    </a>
-                  </h3>
-
-                  {post.data.description && (
-                    <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-sub">
-                      {post.data.description}
-                    </p>
-                  )}
-
-                  <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <ul class="relative z-10 flex flex-wrap gap-1.5" aria-label="标签">
-                      {post.data.tags.slice(0, 4).map((tag) => (
-                        <li>
-                          <TagChip href={`/tags/${tagSlug(tag)}/`} label={`#${tag}`} />
-                        </li>
-                      ))}
-                    </ul>
-                    <span class="inline-flex items-center gap-1 text-note font-semibold text-sub transition-all group-hover:translate-x-1 group-hover:text-ink">
-                      <span>阅读</span>
-                      <Icon name="material-symbols:arrow-forward" class="size-3.5" aria-hidden="true" />
-                    </span>
                   </div>
                 </article>
               );
@@ -406,9 +458,7 @@ const dockNav = [
             {allPosts.length} 篇文章 · {shuoshuoAll.length} 条说说 · {tagTotal} 个标签
           </span>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="/archives/" class="font-medium text-ink transition-colors hover:text-brand-strong">
-              查看全部归档 →
-            </a>
+            <a href="/tags/" class="transition-colors hover:text-ink">标签云</a>
             <span aria-hidden="true">·</span>
             <a href="/rss.xml" class="transition-colors hover:text-ink">RSS</a>
             <span aria-hidden="true">·</span>
@@ -430,7 +480,7 @@ const dockNav = [
 <style>
   .home-split {
     display: grid;
-    grid-template-columns: 16.5rem minmax(0, 1fr);
+    grid-template-columns: 15.5rem minmax(0, 1fr);
     gap: 2rem;
     align-items: start;
   }
@@ -438,20 +488,22 @@ const dockNav = [
   .home-dock {
     position: sticky;
     top: 2rem;
-    display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
-    padding: 1.25rem;
+    padding: 1.15rem;
     box-shadow: var(--elev-sm);
   }
 
   .dock-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .dock-nav-item {
@@ -461,15 +513,17 @@ const dockNav = [
     align-items: center;
     justify-content: space-between;
     border-radius: 8px;
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.7rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--sub);
     transition: color 160ms ease;
   }
 
-  .dock-nav-item:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    .dock-nav-item:hover {
+      color: var(--ink);
+    }
   }
 
   .dock-nav-item.is-active {
@@ -483,8 +537,8 @@ const dockNav = [
     content: '';
     position: absolute;
     left: 0;
-    top: 0.45rem;
-    bottom: 0.45rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
     width: 2.5px;
     border-radius: 2px;
     background: var(--sig-grad);
@@ -504,7 +558,6 @@ const dockNav = [
     border-top-color: transparent;
   }
 
-  /* 只屏蔽紧随 hovered 后面的那一行上边框，后面的行仍保留 */
   .kinetic-box .kinetic-row.is-hovered ~ .kinetic-row:not([hidden]) ~ .kinetic-row:not([hidden]) {
     border-top-color: var(--line);
   }
@@ -512,23 +565,7 @@ const dockNav = [
   @media (max-width: 63.99rem) {
     .home-split {
       grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-
-    .home-dock {
-      position: static;
-    }
-
-    .dock-nav {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.35rem;
-    }
-  }
-
-  @media (max-width: 40rem) {
-    .dock-nav {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
     }
   }
 </style>

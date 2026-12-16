@@ -3,6 +3,7 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import icon from 'astro-icon';
@@ -26,6 +27,7 @@ export default defineConfig({
     layout: 'constrained',
   },
   integrations: [
+    vue(),
     mdx({ processor: satteri({ hastPlugins: [markdownEmoji, markdownEditorial] }) }),
     sitemap(),
     icon({
@@ -50,5 +52,11 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      allowedHosts: true,
+    },
+    preview: {
+      allowedHosts: true,
+    },
   },
 });
